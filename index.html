@@ -1,4 +1,4 @@
-[cite: 1]<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -9,8 +9,8 @@
       /* Full expansion width to accommodate the longest project titles */
       --panel-hover-width: 440px;
       /* Tab height and numeral size */
-      --tab-height: 72px;
-      --tab-font-size: 2.2rem;
+      --tab-height: 64px;
+      --tab-font-size: 2rem;
     }
 
     * {
@@ -78,6 +78,7 @@
       position: relative;
       align-items: center;
       gap: 3vw;
+      padding-bottom: 3rem;
     }
     .left {
       flex: 1 1 28%;
@@ -128,7 +129,7 @@
       display: flex;
       gap: calc(var(--panel-hover-width) - 100px);
       justify-content: flex-end;
-      align-items: center;
+      align-items: flex-start;
     }
 
     .stack {
@@ -195,7 +196,7 @@
       opacity: 1;
     }
 
-    /* Pastel colors (Items 1 to 21) */
+    /* Pastel colors (Items 1 to 26) */
     .t1:hover .panel { background: #ffb8dc; }
     .t2:hover .panel { background: #c7ebff; }
     .t3:hover .panel { background: #d5fad8; }
@@ -217,6 +218,11 @@
     .t19:hover .panel { background: #d9f99d; }
     .t20:hover .panel { background: #fef08a; }
     .t21:hover .panel { background: #fbcfe8; }
+    .t22:hover .panel { background: #c7ebff; }
+    .t23:hover .panel { background: #d5fad8; }
+    .t24:hover .panel { background: #ffd9c0; }
+    .t25:hover .panel { background: #eadcff; }
+    .t26:hover .panel { background: #ffc7c4; }
 
     @media (max-width: 1200px) {
       .wrap {
@@ -242,6 +248,7 @@
     @media (max-width: 768px) {
       .columns-container {
         flex-direction: column;
+        align-items: center;
         gap: 0;
       }
       .tab:nth-child(even) {
@@ -277,7 +284,7 @@
 
     <div class="right">
       <div class="columns-container">
-        <!-- COLUMN 1: Projects 01 - 09 -->
+        <!-- COLUMN 1: Projects 01 - 13 -->
         <div class="stack col-left-stack">
           <a class="tab t1" href="#">
             <div class="panel"></div>
@@ -324,10 +331,6 @@
             <span class="label">Variable Type</span>
             <span class="num">09</span>
           </a>
-        </div>
-
-        <!-- COLUMN 2: Projects 10 - 21 -->
-        <div class="stack col-right-stack">
           <a class="tab t10" href="missionpatch.html">
             <div class="panel"></div>
             <span class="label">Mission Patch</span>
@@ -348,6 +351,10 @@
             <span class="label">Mission Patch Ver.3</span>
             <span class="num">13</span>
           </a>
+        </div>
+
+        <!-- COLUMN 2: Projects 14 - 26 -->
+        <div class="stack col-right-stack">
           <a class="tab t14" href="styleguide.html">
             <div class="panel"></div>
             <span class="label">Creative Director Pt. 1: Style Guide</span>
@@ -378,15 +385,40 @@
             <span class="label">Campaign Launch</span>
             <span class="num">19</span>
           </a>
-          <a class="tab t20" href="#">
+          <a class="tab t20" href="finalproject_process.html">
             <div class="panel"></div>
-            <span class="label">Experimental AI Interface</span>
+            <span class="label">Experimental Piece Process</span>
             <span class="num">20</span>
           </a>
-          <a class="tab t21" href="handoff.md">
+          <a class="tab t21" href="AI_response.html">
+            <div class="panel"></div>
+            <span class="label">Oy, A.I. Reading Response</span>
+            <span class="num">21</span>
+          </a>
+          <a class="tab t22" href="#">
+            <div class="panel"></div>
+            <span class="label"></span>
+            <span class="num">22</span>
+          </a>
+          <a class="tab t23" href="#">
+            <div class="panel"></div>
+            <span class="label"></span>
+            <span class="num">23</span>
+          </a>
+          <a class="tab t24" href="#">
+            <div class="panel"></div>
+            <span class="label"></span>
+            <span class="num">24</span>
+          </a>
+          <a class="tab t25" href="#">
+            <div class="panel"></div>
+            <span class="label">Experimental AI Interface</span>
+            <span class="num">25</span>
+          </a>
+          <a class="tab t26" href="handoff.md">
             <div class="panel"></div>
             <span class="label">Open</span>
-            <span class="num">21</span>
+            <span class="num">26</span>
           </a>
         </div>
       </div>
