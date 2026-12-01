@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>“Oy, A.I.” by Jaron Lanier - Reading Reflection</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: #FF8DC7;
+      color: #000080;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body:before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(-45deg, #FF8DC7, #ffd1e3, #FF8DC7, #ffc4dc);
+      background-size: 400% 400%;
+      animation: bg 14s ease infinite;
+      z-index: -2;
+    }
+
+    .hero img {
+      width: 100%;
+      height: 55vh;
+      object-fit: cover;
+      display: block;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: auto;
+      padding: 2rem 2rem 4.5rem;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .back-link {
+      display: inline-block;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 500;
+      color: #000080;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.32);
+      border: 3px solid #FFE566;
+      border-radius: 999px;
+      padding: 0.45rem 1.1rem;
+      transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .back-link:hover {
+      background: #FFE566;
+      transform: translateY(-3px) rotate(-1deg);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .course-tag {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 500;
+      color: #FFE566;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+    }
+
+    .title {
+      text-align: center;
+      font-family: 'Fredoka', sans-serif;
+      color: #FFE566;
+      font-size: clamp(1.85rem, 3.6vw, 2.5rem);
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .subtitle {
+      text-align: center;
+      font-family: 'Fredoka', sans-serif;
+      color: #000080;
+      font-size: 1.1rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.24);
+      border: 6px solid #FFE566;
+      border-radius: 30px;
+      padding: 2.4rem 2.6rem;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      animation: bob 5s ease-in-out infinite;
+    }
+
+    .card:hover {
+      transform: translateY(-8px) rotate(-0.5deg) scale(1.01);
+      box-shadow: 0 0 0 4px rgba(255, 229, 102, 0.45), 0 24px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .card p {
+      font-size: 1.12rem;
+      line-height: 1.8;
+      color: #000080;
+      margin-bottom: 1.5rem;
+      text-align: left;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .shape {
+      position: fixed;
+      color: #FFE566;
+      opacity: 0.7;
+      z-index: -1;
+      animation: float 18s linear infinite;
+      font-size: 2rem;
+      pointer-events: none;
+    }
+
+    @keyframes bg {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes float {
+      from { transform: translateY(110vh) rotate(0); }
+      to { transform: translateY(-120vh) rotate(360deg); }
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @media (max-width: 768px) {
+      .hero img {
+        height: 38vh;
+      }
+      .card {
+        padding: 1.65rem 1.4rem;
+      }
+      .card p {
+        font-size: 1.02rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shape" style="left:8%">✦</div>
+  <div class="shape" style="left:24%">●</div>
+  <div class="shape" style="left:42%">■</div>
+  <div class="shape" style="left:63%">✦</div>
+  <div class="shape" style="left:84%">●</div>
+
+  <section class="hero">
+    <img src="hero.jpg" alt="Hero">
+  </section>
+
+  <div class="container">
+    <div class="nav-bar">
+      <a class="back-link" href="index.html">← Back to Index</a>
+      <span class="course-tag">ART 3041 · FALL 2026</span>
+    </div>
+
+    <div class="title">“Oy, A.I.” by Jaron Lanier - Reading Reflection</div>
+    <div class="subtitle">— Elaine Chen</div>
+
+    <div class="card">
+      <p>I found Jaron Lanier’s discussion of AI reflective of the current modern issue: AI acts as an unethical void and commits theft from existing works to generate new products without acknowledging their existence. It builds upon an enormous miscellany of human creativity, knowledge, and labor. As someone studying design, I find it conflicting to see AI-generated images replicate the art styles of well-established artists within seconds. At the same time, AI does offer an enticing level of productivity and convenience. I agree with Lanier’s concern that people have become so impressed by what AI can produce that they overlook the individuals whose work made it possible. Years of skill development can be belittled by the idea that “AI will replace your passion.” In this sense, technological advancement comes at the expense of dehumanizing the human effort behind creative work.</p>
+
+      <p>Lanier’s comparison to the Talmud also emphasizes the value of preserving different human perspectives. If we view AI in the form of a chatbot, it is inherently mimicking various human characteristics to create a facade of authenticity that invites people to place their trust in the technology. However, it ultimately does not come from an actual human experience. I do believe that AI can be a useful tool for convenience and creative exploration, but I do not think that it should become the only source of expression circulating in the future world. We should find ways to make human contributions more visible. What deserves to be preserved are stories—the intentions, efforts, and experiences of the people who created them. These are the items that should not be lost in the currents of information.</p>
+    </div>
+  </div>
+</body>
+</html>
