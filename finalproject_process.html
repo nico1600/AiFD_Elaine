@@ -1,692 +1,2264 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>When Spirits Find You — Final Project Process</title>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHEN SPIRITS FIND YOU</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&family=Yuji+Mai&family=Yuji+Syuku&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            washi: '#f4efe6',
+            washiDeep: '#e6ddc8',
+            sumiBlack: '#121214',
+            vermilion: '#c83e2b',
+            mossJade: '#3b7a57',
+            lanternAmber: '#d97724',
+            nurikabeIndigo: '#2c3e6b',
+            iceBlue: '#6fa8dc'
+          },
+          fontFamily: {
+            calligraphy: ['"ab-junglecock-01"', '"Yuji Mai"', '"Yuji Syuku"', 'serif'],
+            brush: ['"Yuji Syuku"', '"Yuji Mai"', 'serif'],
+            poetic: ['"EB Garamond"', 'Georgia', 'serif'],
+            ui: ['"Space Grotesk"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    :root {
+      --bg-washi: #f4efe6;
+      --ink: #121214;
+      --vermilion: #c83e2b;
     }
 
     body {
-      font-family: 'Space Grotesk', sans-serif;
-      background: #FF8DC7;
-      color: #000080;
+      background-color: var(--bg-washi);
+      color: var(--ink);
+      font-family: 'EB Garamond', Georgia, serif;
       overflow-x: hidden;
-      line-height: 1.55;
+      transition: background-color 1.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    body:before {
-      content: '';
+    /* Aged Washi Paper Fiber Grain */
+    .washi-grain {
       position: fixed;
       inset: 0;
-      background: linear-gradient(-45deg, #FF8DC7, #ffd1e3, #FF8DC7, #ffc4dc);
-      background-size: 400% 400%;
-      animation: bg 14s ease infinite;
-      z-index: -2;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='washiNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23washiNoise)'/%3E%3C/svg%3E");
     }
 
-    /* Floating Background Shapes */
-    .shape {
+    /* Ambient Sumi-e Ink, Ember & Snow Canvas */
+    #ink-canvas {
       position: fixed;
-      color: #FFE566;
-      opacity: 0.7;
-      z-index: -1;
-      animation: float 18s linear infinite;
-      font-size: 2rem;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Multiply Blend + Soft Radial Edge Feather for Assets */
+    .spirit-cutout {
+      mix-blend-mode: multiply;
+      -webkit-mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, #000 68%, transparent 100%);
+      mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, #000 68%, transparent 100%);
       user-select: none;
     }
 
-    @keyframes bg {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+    .prop-cutout {
+      mix-blend-mode: multiply;
+      user-select: none;
     }
 
-    @keyframes float {
-      from { transform: translateY(110vh) rotate(0deg); }
-      to { transform: translateY(-120vh) rotate(360deg); }
-    }
-
-    @keyframes bob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-
-    /* Top Navigation Bar (follows index style) */
-    .top-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 1.25rem 2rem 0.5rem;
-    }
-
-    .nav-btn {
+    /* =====================================================================
+       TOP-OF-PAGE CALLIGRAPHY BRUSH ANIMATION ("When Spirit Finds You")
+       ===================================================================== */
+    .brush-word-mask {
       display: inline-block;
-      font-family: 'Fredoka', sans-serif;
-      font-weight: 600;
-      font-size: 1rem;
-      color: #000080;
-      background: #FFE566;
-      padding: 0.6rem 1.35rem;
-      border-radius: 999px;
-      text-decoration: none;
-      border: 3px solid #000080;
-      box-shadow: 0 4px 0 #000080;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      clip-path: inset(0 100% 0 0);
+      opacity: 0;
+      filter: blur(4px);
+      transform: translateY(6px);
     }
 
-    .nav-btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 7px 0 #000080;
-    }
-
-    /* Hero Banner */
-    .hero {
-      max-width: 1400px;
-      margin: 1rem auto 0;
-      padding: 0 2rem;
-    }
-
-    .hero-banner {
-      background: rgba(255, 255, 255, 0.25);
-      border: 6px solid #FFE566;
-      border-radius: 30px;
-      padding: 3rem 2rem;
-      text-align: center;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
-      backdrop-filter: blur(4px);
-    }
-
-    .hero-tag {
-      display: inline-block;
-      font-family: 'Fredoka', sans-serif;
-      font-weight: 600;
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      background: #000080;
-      color: #FFE566;
-      padding: 0.35rem 1.1rem;
-      border-radius: 999px;
-      margin-bottom: 1rem;
-    }
-
-    .hero-banner h1 {
-      font-family: 'Fredoka', sans-serif;
-      color: #FFE566;
-      font-size: clamp(2.2rem, 5vw, 3.6rem);
-      font-weight: 700;
-      text-shadow: 3px 3px 0 #000080;
-      margin-bottom: 0.5rem;
-      letter-spacing: 0.5px;
-    }
-
-    .hero-subtitle {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.35rem;
-      font-weight: 500;
-      color: #000080;
-      margin-bottom: 1.25rem;
-    }
-
-    .premise-box {
-      max-width: 820px;
-      margin: 0 auto;
-      background: rgba(255, 255, 255, 0.35);
-      border: 3px solid #FFE566;
-      border-radius: 20px;
-      padding: 1.25rem 1.5rem;
-      font-size: 1.05rem;
-      color: #000080;
-      font-weight: 500;
-    }
-
-    /* Main Container */
-    .container {
-      max-width: 1400px;
-      margin: auto;
-      padding: 2rem;
-    }
-
-    .section-title {
-      text-align: center;
-      font-family: 'Fredoka', sans-serif;
-      color: #FFE566;
-      font-size: 2.2rem;
-      font-weight: 700;
-      text-shadow: 2px 2px 0 #000080;
-      margin: 2.5rem 0 1.75rem;
-    }
-
-    /* Grids */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 28px;
-      align-items: stretch;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-      align-items: stretch;
-    }
-
-    /* Cards matching commute.html */
-    .card {
-      background: rgba(255, 255, 255, 0.22);
-      border: 6px solid #FFE566;
-      border-radius: 30px;
-      padding: 24px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-      animation: bob 6s ease-in-out infinite;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .card:nth-child(even) {
-      animation-delay: 1.5s;
-    }
-
-    .card:hover {
-      transform: translateY(-10px) rotate(-1deg) scale(1.02);
-      box-shadow: 0 0 0 4px rgba(255, 229, 102, 0.45), 0 24px 40px rgba(0, 0, 0, 0.2);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .panel-badge {
-      font-family: 'Fredoka', sans-serif;
-      font-weight: 700;
-      font-size: 0.9rem;
-      background: #FFE566;
-      color: #000080;
-      padding: 0.3rem 0.9rem;
-      border-radius: 999px;
-      border: 2px solid #000080;
-    }
-
-    .card h3 {
-      font-family: 'Fredoka', sans-serif;
-      color: #FFE566;
-      font-size: 1.55rem;
-      text-shadow: 2px 2px 0 #000080;
-      margin-bottom: 12px;
-    }
-
-    .card-center {
-      text-align: center;
-    }
-
-    .mechanic-icon {
-      font-size: 2.5rem;
-      margin-bottom: 0.5rem;
-      display: block;
-    }
-
-    /* Storyboard Detail Rows */
-    .detail-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-align: left;
-    }
-
-    .detail-item {
-      background: rgba(255, 255, 255, 0.32);
-      border: 2px solid rgba(255, 229, 102, 0.85);
-      border-radius: 16px;
-      padding: 10px 14px;
-      font-size: 0.98rem;
-    }
-
-    .detail-label {
-      font-family: 'Fredoka', sans-serif;
-      font-weight: 600;
-      color: #000080;
-      text-transform: uppercase;
-      font-size: 0.82rem;
-      letter-spacing: 0.8px;
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .journal-pill {
-      margin-top: 14px;
-      background: #000080;
-      color: #FFE566;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 500;
-      padding: 8px 14px;
-      border-radius: 14px;
-      text-align: center;
-    }
-
-    /* Secret Ending Full-Width Highlight Card */
-    .secret-card {
-      margin-top: 28px;
-      background: rgba(0, 0, 128, 0.14);
-      border: 6px dashed #FFE566;
-      border-radius: 30px;
-      padding: 28px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .secret-card:hover {
-      transform: translateY(-6px);
-      box-shadow: 0 0 0 4px rgba(255, 229, 102, 0.5), 0 24px 40px rgba(0, 0, 0, 0.22);
-    }
-
-    .secret-card h3 {
-      font-family: 'Fredoka', sans-serif;
-      color: #FFE566;
-      font-size: 1.8rem;
-      text-shadow: 2px 2px 0 #000080;
-      margin-bottom: 12px;
-    }
-
-    .choice-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-top: 14px;
-    }
-
-    .choice-box {
-      background: rgba(255, 255, 255, 0.42);
-      border: 3px solid #FFE566;
-      border-radius: 18px;
-      padding: 14px;
-    }
-
-    .choice-box strong {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.05rem;
-      display: block;
-      margin-bottom: 4px;
-      color: #000080;
-    }
-
-    /* Endings Cards */
-    .ending-number {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #FFE566;
-      background: #000080;
-      display: inline-block;
-      padding: 0.25rem 0.85rem;
-      border-radius: 999px;
-      margin-bottom: 0.6rem;
-    }
-
-    footer {
-      text-align: center;
-      padding: 2.5rem 1rem 3rem;
-      font-family: 'Fredoka', sans-serif;
-      color: #000080;
-      font-size: 1rem;
-    }
-
-    @media (max-width: 900px) {
-      .grid-2, .grid-3, .choice-grid {
-        grid-template-columns: 1fr;
+    @keyframes brushWriteReveal {
+      0% {
+        clip-path: inset(0 100% 0 0);
+        opacity: 0;
+        filter: blur(5px);
+        transform: translateY(6px);
       }
-      .top-nav {
-        flex-direction: column;
-        gap: 12px;
+      20% {
+        opacity: 1;
+      }
+      100% {
+        clip-path: inset(0 -8% 0 0);
+        opacity: 1;
+        filter: blur(0px);
+        transform: translateY(0px);
       }
     }
+
+    @keyframes hankoStampThud {
+      0% {
+        opacity: 0;
+        transform: scale(2.1) rotate(-16deg);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(0.92) rotate(2deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(-3deg);
+      }
+    }
+
+    @keyframes hankoInkRipple {
+      0% {
+        opacity: 0.75;
+        transform: scale(0.9);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.65);
+      }
+    }
+
+    @keyframes fadeFloatIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes scrollPromptFloat {
+      0%, 100% { transform: translateY(0); opacity: 0.65; }
+      50% { transform: translateY(8px); opacity: 1; }
+    }
+
+    .hero-active .word-1 {
+      animation: brushWriteReveal 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+    .hero-active .word-2 {
+      animation: brushWriteReveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.68s forwards;
+    }
+    .hero-active .word-3 {
+      animation: brushWriteReveal 0.68s cubic-bezier(0.22, 1, 0.36, 1) 1.24s forwards;
+    }
+    .hero-active .word-4 {
+      animation: brushWriteReveal 0.64s cubic-bezier(0.22, 1, 0.36, 1) 1.76s forwards;
+    }
+    .hero-active .hanko-stamp-target {
+      animation: hankoStampThud 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) 2.35s forwards;
+    }
+    .hero-active .hanko-ripple-ring {
+      animation: hankoInkRipple 0.85s ease-out 2.42s forwards;
+    }
+    .hero-active .hero-sub-fade {
+      animation: fadeFloatIn 1s ease-out 2.65s forwards;
+    }
+
+    .scroll-cue-anim {
+      animation: scrollPromptFloat 2.4s ease-in-out infinite;
+    }
+
+    /* =====================================================================
+       TOP-TO-BOTTOM STICKY EMAKIMONO SCROLL RUNWAYS ("THE BOAT" PACING)
+       ===================================================================== */
+    .scroll-chapter {
+      min-height: 125vh;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .chapter-sticky-frame {
+      position: sticky;
+      top: 4rem;
+      width: 100%;
+      padding: 1rem 1.5rem 2.75rem;
+      border-radius: 0;
+      transition: background-color 0.85s ease, border-color 0.85s ease;
+    }
+
+    .chapter-sticky-frame.is-passed {
+      background-color: rgba(230, 221, 200, 0.34);
+      border-top: 1px solid rgba(18, 18, 20, 0.08);
+      border-bottom: 1px solid rgba(18, 18, 20, 0.08);
+    }
+
+    /* =====================================================================
+       DIRECTIONAL YOKAI ENTRANCES (ALWAYS VISIBLE, NEVER STUCK AT OPACITY 0)
+       ===================================================================== */
+    .spirit-stage {
+      opacity: 1;
+      will-change: transform, filter;
+      transition:
+        transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 1.05s ease-out;
+    }
+
+    .enter-mist:not(.in-view) {
+      transform: scale(0.9) translateY(34px);
+      filter: blur(5px);
+    }
+    .enter-mist.in-view {
+      transform: scale(1) translateY(0);
+      filter: blur(0);
+    }
+
+    .enter-right:not(.in-view) {
+      transform: translateX(135px) scale(0.94) rotate(2.5deg);
+      filter: blur(4px);
+    }
+    .enter-right.in-view {
+      transform: translateX(0) scale(1) rotate(0deg);
+      filter: blur(0);
+    }
+
+    .enter-bottom-left:not(.in-view) {
+      transform: translate(-120px, 95px) scale(0.94) rotate(-3deg);
+      filter: blur(4px);
+    }
+    .enter-bottom-left.in-view {
+      transform: translate(0, 0) scale(1) rotate(0deg);
+      filter: blur(0);
+    }
+
+    .enter-top:not(.in-view) {
+      transform: translateY(-130px) scaleY(1.06);
+      filter: blur(5px);
+    }
+    .enter-top.in-view {
+      transform: translateY(0) scaleY(1);
+      filter: blur(0);
+    }
+
+    .enter-left-heavy:not(.in-view) {
+      transform: translateX(-145px) scale(1.06);
+      filter: blur(5px);
+    }
+    .enter-left-heavy.in-view {
+      transform: translateX(0) scale(1);
+      filter: blur(0);
+    }
+
+    .enter-top-right:not(.in-view) {
+      transform: translate(130px, -95px) scale(0.94) rotate(3deg);
+      filter: blur(5px);
+    }
+    .enter-top-right.in-view {
+      transform: translate(0, 0) scale(1) rotate(0deg);
+      filter: blur(0);
+    }
+
+    @keyframes toriiBreathe {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      50% { transform: scale(1.045) translateY(-7px); }
+    }
+    .torii-idle { animation: toriiBreathe 9s ease-in-out infinite; }
+
+    @keyframes idleKitsune {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      50% { transform: translateY(-11px) rotate(-1.6deg) scale(1.028); }
+    }
+    .idle-kitsune { animation: idleKitsune 6s ease-in-out infinite; }
+
+    @keyframes idleKappa {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      40% { transform: translateY(-13px) rotate(1.8deg) scale(1.02); }
+      75% { transform: translateY(4px) rotate(-1deg) scale(0.99); }
+    }
+    .idle-kappa { animation: idleKappa 4.6s ease-in-out infinite; }
+
+    @keyframes idleRokurokubi {
+      0%, 100% { transform: translateY(0px) skewX(0deg) scale(1); }
+      50% { transform: translateY(11px) skewX(-1.8deg) scale(1.02); }
+    }
+    .idle-rokurokubi { animation: idleRokurokubi 6.8s ease-in-out infinite; }
+
+    @keyframes idleNurikabe {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      25% { transform: translate(-2px, 3px) scale(1.02, 0.99); }
+      75% { transform: translate(2px, 5px) scale(1.025, 0.985); }
+    }
+    .idle-nurikabe { animation: idleNurikabe 7.5s ease-in-out infinite; }
+
+    @keyframes idleYukionna {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+      33% { transform: translate(-12px, -16px) rotate(-2deg) scale(1.025); }
+      66% { transform: translate(9px, -8px) rotate(1.5deg) scale(1.01); }
+    }
+    .idle-yukionna { animation: idleYukionna 7s ease-in-out infinite; }
+
+    /* Tool Satchel Slot Animations */
+    @keyframes toolAcquirePop {
+      0% { transform: scale(2.2) translateY(-40px) rotate(-15deg); opacity: 0; }
+      70% { transform: scale(0.9) translateY(2px) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+    }
+    .tool-pop-in {
+      animation: toolAcquirePop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+    }
+
+    @keyframes toolUsablePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(200, 62, 43, 0.55); }
+      50% { transform: scale(1.08); box-shadow: 0 0 18px 4px rgba(200, 62, 43, 0.45); }
+    }
+    .tool-usable-ready {
+      animation: toolUsablePulse 2s ease-in-out infinite;
+      border-color: #c83e2b !important;
+    }
+
+    @keyframes toolBurstOverlay {
+      0% { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+      30% { opacity: 1; transform: scale(1.15) rotate(4deg); }
+      75% { opacity: 1; transform: scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.25) translateY(-20px); }
+    }
+    .tool-burst-anim {
+      animation: toolBurstOverlay 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Clickable Hidden Clue Prop Animations */
+    @keyframes sigilFloatPulse {
+      0%, 100% { transform: scale(1) translateY(0px); filter: drop-shadow(0 0 8px rgba(200, 62, 43, 0.45)); }
+      50% { transform: scale(1.1) translateY(-5px); filter: drop-shadow(0 0 18px rgba(200, 62, 43, 0.95)); }
+    }
+    .clue-kanji-anim { animation: sigilFloatPulse 3.2s ease-in-out infinite; }
+
+    @keyframes lanternSway {
+      0%, 100% { transform: rotate(-5deg) translateY(0px); filter: drop-shadow(0 0 10px rgba(217, 119, 36, 0.5)); }
+      50% { transform: rotate(5deg) translateY(3px); filter: drop-shadow(0 0 20px rgba(217, 119, 36, 0.95)); }
+    }
+    .clue-lantern-anim {
+      transform-origin: top center;
+      animation: lanternSway 4.2s ease-in-out infinite;
+    }
+
+    @keyframes eyeMarkPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(44, 62, 107, 0.55)); }
+      50% { transform: scale(1.12); filter: drop-shadow(0 0 22px rgba(111, 168, 220, 0.95)); }
+    }
+    .clue-eye-anim { animation: eyeMarkPulse 3.6s ease-in-out infinite; }
+
+    .clue-discovered {
+      animation: none !important;
+      filter: drop-shadow(0 0 14px rgba(200, 62, 43, 0.95)) !important;
+      transform: scale(1.06);
+    }
+
+    @keyframes boldStorySlideIn {
+      0% {
+        opacity: 0;
+        transform: translateY(28px) scale(0.95);
+        letter-spacing: 0.03em;
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        letter-spacing: normal;
+      }
+    }
+    .ink-reveal {
+      animation: boldStorySlideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(18, 18, 20, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #c83e2b; }
   </style>
 </head>
-<body>
+<body class="min-h-screen antialiased selection:bg-vermilion selection:text-washi">
+  <!-- Aged Washi Texture & Ambient Ink/Snow Particle Canvas -->
+  <div class="washi-grain"></div>
+  <canvas id="ink-canvas"></canvas>
 
-  <!-- Floating Geometric Shapes matching commute.html -->
-  <div class="shape" style="left: 8%; animation-delay: 0s;">✦</div>
-  <div class="shape" style="left: 24%; animation-delay: 4s;">●</div>
-  <div class="shape" style="left: 42%; animation-delay: 8s;">■</div>
-  <div class="shape" style="left: 63%; animation-delay: 2s;">✦</div>
-  <div class="shape" style="left: 84%; animation-delay: 6s;">●</div>
-
-  <!-- Navigation following index -->
-  <nav class="top-nav">
-    <a href="index.html" class="nav-btn">← Back to Index</a>
-    <span class="panel-badge">Final Project Process • Storyboard</span>
-  </nav>
-
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="hero-banner">
-      <div class="hero-tag">Interactive Japanese Folklore Adventure</div>
-      <h1>WHEN SPIRITS FIND YOU</h1>
-      <div class="hero-subtitle">Premise &amp; Narrative Design Process</div>
-      <div class="premise-box">
-        You accidentally enter a mysterious forest inhabited by yokai. Your goal is to find your way home before sunrise. Along the way, you encounter different yokai, make decisions, collect charms and hidden clues, record entries in your Yokai Journal, and unlock different endings depending on your choices.
+  <!-- =====================================================================
+       MINIMAL FLOATING HUD (TOP BAR: PROGRESS, CLUES & QUICK ANCHORS)
+       ===================================================================== -->
+  <header id="top-hud" class="fixed top-0 left-0 right-0 z-30 px-4 sm:px-8 py-3 flex items-center justify-between pointer-events-none">
+    <!-- Left: Dawn Progress -->
+    <div class="pointer-events-auto flex items-center gap-3 bg-washi/85 backdrop-blur-md px-3.5 py-2 rounded-2xl border border-sumiBlack/15 shadow-sm">
+      <button onclick="scrollToTop()" class="font-calligraphy text-xl text-vermilion hover:scale-110 transition cursor-pointer" title="Top of Scroll">
+        妖
+      </button>
+      <div class="w-20 sm:w-28 h-1.5 bg-sumiBlack/15 rounded-full overflow-hidden" title="Dawn Progress">
+        <div id="sunrise-bar" class="h-full bg-gradient-to-r from-nurikabeIndigo via-vermilion to-lanternAmber transition-all duration-700" style="width: 10%"></div>
       </div>
-    </div>
-  </section>
-
-  <div class="container">
-
-    <!-- System & Interactive Mechanics -->
-    <h2 class="section-title">System &amp; Interactive Mechanics</h2>
-    <div class="grid-2">
-      <div class="card card-center">
-        <div>
-          <span class="mechanic-icon">🎐</span>
-          <h3>Collectible Charms</h3>
-          <p>Special items found during encounters that unlock hidden dialogue or specific endings.</p>
-        </div>
-      </div>
-
-      <div class="card card-center">
-        <div>
-          <span class="mechanic-icon">📖</span>
-          <h3>Yokai Journal</h3>
-          <p>Each time you meet a yokai, its entry is automatically added to your journal.</p>
-        </div>
-      </div>
-
-      <div class="card card-center">
-        <div>
-          <span class="mechanic-icon">🔮</span>
-          <h3>Hidden Clues</h3>
-          <p>Small symbols or messages appear throughout the story, hinting at the protagonist's true identity. Collecting 3 hidden clues unlocks the Secret Ending at the Final Gate.</p>
-        </div>
-      </div>
-
-      <div class="card card-center">
-        <div>
-          <span class="mechanic-icon">🏮</span>
-          <h3>Ending Collection</h3>
-          <p>All discovered endings are displayed and saved like pages in an old folklore book.</p>
-        </div>
-      </div>
+      <span id="hud-clues" class="px-2 py-0.5 rounded-full bg-vermilion/10 border border-vermilion/30 font-ui text-xs font-bold text-vermilion">
+        ✦ 0/3
+      </span>
     </div>
 
-    <!-- Storyboard Panels 01 - 08 -->
-    <h2 class="section-title">Storyboard Sequence</h2>
-    <div class="grid-2">
+    <!-- Right: Direct Scroll Jumps to Inline Books + New Journey -->
+    <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 bg-washi/85 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-sumiBlack/15 shadow-sm">
+      <a href="#inline-journal-section" class="group relative flex items-center gap-1.5 p-1 rounded-xl hover:bg-sumiBlack/5 transition" title="Jump to Yokai Journal">
+        <img
+          src="yokai_scrollstory/journal.png"
+          alt="Yokai Journal"
+          class="w-9 h-9 object-contain prop-cutout group-hover:scale-110 transition-transform"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <svg class="hidden w-8 h-8 text-sumiBlack group-hover:scale-110 transition-transform" viewBox="0 0 36 36" fill="none">
+          <rect x="6" y="4" width="24" height="28" rx="2" fill="#e6ddc8" stroke="#121214" stroke-width="2"/>
+          <line x1="25" y1="4" x2="25" y2="32" stroke="#c83e2b" stroke-width="2"/>
+          <rect x="10" y="8" width="6" height="14" fill="#f4efe6" stroke="#121214" stroke-width="1.2"/>
+        </svg>
+        <span id="hud-journal-count" class="px-1.5 py-0.5 rounded-full bg-sumiBlack text-washi font-ui text-[10px] font-bold">0/5</span>
+      </a>
 
-      <!-- Panel 01 -->
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="panel-badge">PANEL 01</span>
-          </div>
-          <h3>The Beginning</h3>
-          <ul class="detail-list">
-            <li class="detail-item">
-              <span class="detail-label">Scene</span>
-              You wander into an unfamiliar Japanese village and discover a mysterious path leading into the forest.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Choice</span>
-              Enter the forest or turn back.
-            </li>
-          </ul>
-        </div>
-      </div>
+      <a href="#inline-ending-book-section" class="group relative flex items-center gap-1.5 p-1 rounded-xl hover:bg-sumiBlack/5 transition" title="Jump to Ending Folklore Book">
+        <img
+          src="yokai_scrollstory/ending_book.png"
+          alt="Ending Book"
+          class="w-10 h-9 object-contain prop-cutout group-hover:scale-110 transition-transform"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <svg class="hidden w-9 h-8 text-sumiBlack group-hover:scale-110 transition-transform" viewBox="0 0 40 32" fill="none">
+          <path d="M4 6 Q12 4 20 7 Q28 4 36 6 L36 26 Q28 24 20 27 Q12 24 4 26 Z" fill="#f4efe6" stroke="#121214" stroke-width="2"/>
+          <line x1="20" y1="7" x2="20" y2="27" stroke="#c83e2b" stroke-width="1.8"/>
+        </svg>
+        <span id="hud-endings-count" class="px-1.5 py-0.5 rounded-full bg-vermilion text-washi font-ui text-[10px] font-bold">0/5</span>
+      </a>
 
-      <!-- Panel 02 -->
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="panel-badge">PANEL 02</span>
-          </div>
-          <h3>Entering the Spirit World</h3>
-          <ul class="detail-list">
-            <li class="detail-item">
-              <span class="detail-label">Scene</span>
-              You pass through an old torii gate. Suddenly, the surroundings change, and you realize you are no longer in the human world.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Goal</span>
-              Find a way home.
-            </li>
-          </ul>
-        </div>
-        <div class="journal-pill">✨ Interactive Element: The Yokai Journal activates.</div>
-      </div>
-
-      <!-- Panel 03 -->
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="panel-badge">PANEL 03 • ENCOUNTER 1</span>
-          </div>
-          <h3>Kitsune</h3>
-          <ul class="detail-list">
-            <li class="detail-item">
-              <span class="detail-label">Scene</span>
-              A mysterious fox offers to guide you through the forest.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Choice</span>
-              Trust it, question it, or walk away.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Outcome</span>
-              Gain a mysterious charm, uncover a hidden clue, or miss an opportunity for guidance.
-            </li>
-          </ul>
-        </div>
-        <div class="journal-pill">📖 Journal Update: Kitsune entry added.</div>
-      </div>
-
-      <!-- Panel 04 -->
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="panel-badge">PANEL 04 • ENCOUNTER 2</span>
-          </div>
-          <h3>Kappa</h3>
-          <ul class="detail-list">
-            <li class="detail-item">
-              <span class="detail-label">Scene</span>
-              A strange creature blocks your path at a river and challenges you.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Choice</span>
-              Accept its challenge, bow respectfully, or run away.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Outcome</span>
-              Earn its respect, gain a charm or hidden clue, or make it angry.
-            </li>
-          </ul>
-        </div>
-        <div class="journal-pill">📖 Journal Update: Kappa entry added.</div>
-      </div>
-
-      <!-- Panel 05 -->
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="panel-badge">PANEL 05 • ENCOUNTER 3</span>
-          </div>
-          <h3>Rokurokubi</h3>
-          <ul class="detail-list">
-            <li class="detail-item">
-              <span class="detail-label">Scene</span>
-              You find shelter at an old inn. At midnight, you discover that the owner is actually a yokai.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Choice</span>
-              Pretend to sleep, confront her, or escape.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Outcome</span>
-              Escape safely, discover a hidden clue in the room, or lose an item.
-            </li>
-          </ul>
-        </div>
-        <div class="journal-pill">📖 Journal Update: Rokurokubi entry added.</div>
-      </div>
-
-      <!-- Panel 06 -->
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="panel-badge">PANEL 06 • ENCOUNTER 4</span>
-          </div>
-          <h3>Nurikabe</h3>
-          <ul class="detail-list">
-            <li class="detail-item">
-              <span class="detail-label">Scene</span>
-              An invisible wall blocks your path through the mountains.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Choice</span>
-              Push through, investigate, or find another route.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Outcome</span>
-              Discover a hidden path, find a hidden clue etched into the barrier, or waste precious time.
-            </li>
-          </ul>
-        </div>
-        <div class="journal-pill">📖 Journal Update: Nurikabe entry added.</div>
-      </div>
-
-      <!-- Panel 07 -->
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="panel-badge">PANEL 07 • ENCOUNTER 5</span>
-          </div>
-          <h3>Yuki-onna</h3>
-          <ul class="detail-list">
-            <li class="detail-item">
-              <span class="detail-label">Scene</span>
-              A mysterious woman offers you shelter in the snowy mountains.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Choice</span>
-              Accept her invitation, refuse, or ask about her past.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Outcome</span>
-              Become trapped, continue your journey, or discover another way home and a hidden clue.
-            </li>
-          </ul>
-        </div>
-        <div class="journal-pill">📖 Journal Update: Yuki-onna entry added.</div>
-      </div>
-
-      <!-- Panel 08 -->
-      <div class="card">
-        <div>
-          <div class="card-header">
-            <span class="panel-badge">PANEL 08 • CLIMAX</span>
-          </div>
-          <h3>The Final Gate</h3>
-          <ul class="detail-list">
-            <li class="detail-item">
-              <span class="detail-label">Scene</span>
-              You finally reach a torii gate as sunrise approaches. Your previous decisions, collected charms, and discovered clues determine your ending.
-            </li>
-            <li class="detail-item">
-              <span class="detail-label">Resolution</span>
-              Evaluates total charms, choices, and whether 3 Hidden Clues were uncovered.
-            </li>
-          </ul>
-        </div>
-        <div class="journal-pill">⛩️ Sunrise Approaches — Outcome Locked In</div>
-      </div>
-
+      <button onclick="resetPlaythrough()" class="p-1.5 rounded-xl text-sumiBlack/65 hover:text-vermilion transition cursor-pointer" title="New Journey">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
     </div>
+  </header>
 
-    <!-- Panel 09: Secret Ending -->
-    <div class="secret-card">
-      <div class="card-header">
-        <span class="panel-badge">PANEL 09 • SECRET ENDING</span>
-        <span class="journal-pill" style="margin-top:0;">Unlock Condition: Collect 3 Hidden Clues</span>
-      </div>
-      <h3>The Awakening</h3>
-      <div class="detail-item" style="margin-bottom: 14px;">
-        <span class="detail-label">Scene</span>
-        After reaching the final torii gate, you notice that the yokai have been treating you strangely. The Kitsune appears one last time and reveals the truth: you were never human. You are a forgotten yokai who lost your memories and wandered into the human world.
-      </div>
-      <span class="detail-label" style="margin-left: 4px;">Final Choice</span>
-      <div class="choice-grid">
-        <div class="choice-box">
-          <strong>Remember your past</strong>
-          Accept your identity and return to the spirit world.
-        </div>
-        <div class="choice-box">
-          <strong>Remain human</strong>
-          Reject the truth and cross the gate.
-        </div>
-        <div class="choice-box">
-          <strong>Ask the Kitsune to stay</strong>
-          Discover why the Kitsune has been guiding you.
-        </div>
-      </div>
+  <!-- =====================================================================
+       TACTILE FLOATING TOOLS & CHARMS SATCHEL (ACTIVE ITEM USE BAR)
+       ===================================================================== -->
+  <aside id="tools-satchel" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-auto bg-washi/90 backdrop-blur-md px-4 py-2.5 rounded-3xl border border-sumiBlack/20 shadow-xl flex items-center gap-3 sm:gap-4 max-w-[95vw]">
+    <div id="satchel-slots" class="flex items-center gap-2.5 sm:gap-3.5"></div>
+    <div id="satchel-prompt" class="hidden sm:block font-poetic font-semibold text-sm text-sumiBlack/85 max-w-[205px] leading-tight border-l border-sumiBlack/15 pl-3">
+      Collect spirit tools as you travel.
     </div>
+  </aside>
 
-    <!-- Possible Endings -->
-    <h2 class="section-title">Possible Endings</h2>
-    <div class="grid-2">
-      <div class="card card-center">
-        <div>
-          <span class="ending-number">Ending 1</span>
-          <h3>The Escape</h3>
-          <p>You return safely to the human world.</p>
-        </div>
-      </div>
-
-      <div class="card card-center">
-        <div>
-          <span class="ending-number">Ending 2</span>
-          <h3>The Forgotten</h3>
-          <p>You become trapped in the spirit world.</p>
-        </div>
-      </div>
-
-      <div class="card card-center">
-        <div>
-          <span class="ending-number">Ending 3</span>
-          <h3>The Companion</h3>
-          <p>You choose to remain among the yokai.</p>
-        </div>
-      </div>
-
-      <div class="card card-center">
-        <div>
-          <span class="ending-number">Ending 4</span>
-          <h3>The Night Parade</h3>
-          <p>You join the legendary parade of one hundred demons.</p>
-        </div>
-      </div>
-    </div>
-
+  <!-- DRAMATIC FULL-SCREEN TOOL ACTIVATION BURST -->
+  <div id="tool-activation-overlay" class="fixed inset-0 z-40 pointer-events-none hidden items-center justify-center">
+    <div id="tool-activation-content" class="flex flex-col items-center text-center"></div>
   </div>
 
-  <footer>
-    <a href="index.html" class="nav-btn">← Return to Index</a>
-  </footer>
+  <!-- TOAST BANNER -->
+  <div id="toast-container" class="fixed top-20 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
 
+  <!-- =====================================================================
+       1. OPENING HERO & SHODO BRUSH ANIMATION ("When Spirit Finds You")
+       ===================================================================== -->
+  <section id="hero-opening" class="hero-active relative min-h-[96vh] w-full flex flex-col items-center justify-between pt-24 pb-10 px-4 sm:px-8 text-center overflow-hidden">
+    <!-- Faint Sumi Mountain Wash Backdrop -->
+    <svg class="absolute inset-x-0 bottom-0 w-full h-80 opacity-[0.08] pointer-events-none" viewBox="0 0 1200 280" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 240 Q240 110 480 205 T960 155 T1200 190 L1200 280 L0 280 Z" fill="#121214" />
+      <path d="M0 265 Q360 175 720 230 T1200 185 L1200 280 L0 280 Z" fill="#121214" />
+    </svg>
+
+    <!-- Watermark Torii Gate in Opening Mist -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-25">
+      <img
+        src="yokai_scrollstory/torigate.png"
+        alt=""
+        class="max-h-[76vh] w-auto object-contain spirit-cutout torii-idle"
+        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+      />
+      <svg class="hidden w-[340px] sm:w-[460px] h-auto torii-idle" viewBox="0 0 260 240" fill="none">
+        <path d="M18 48 Q130 66 242 48 L234 62 Q130 78 26 62 Z" fill="#c83e2b" stroke="#121214" stroke-width="4"/>
+        <path d="M36 86 L224 86 L224 98 L36 98 Z" fill="#c83e2b" stroke="#121214" stroke-width="3.5"/>
+        <rect x="120" y="60" width="20" height="28" fill="#f4efe6" stroke="#121214" stroke-width="3"/>
+        <path d="M72 60 L66 220 M188 60 L194 220" stroke="#121214" stroke-width="12" stroke-linecap="round"/>
+        <path d="M72 60 L66 220 M188 60 L194 220" stroke="#c83e2b" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="w-full max-w-4xl flex justify-end z-20">
+      <button
+        type="button"
+        onclick="replayBrushTitle()"
+        class="px-3.5 py-1.5 rounded-full border border-sumiBlack/20 bg-washi/85 hover:bg-sumiBlack hover:text-washi font-ui text-[11px] tracking-wider transition cursor-pointer shadow-sm"
+      >
+        ↻ Replay Brush
+      </button>
+    </div>
+
+    <!-- Centerpiece: Brush-Written "When Spirit Finds You" + Gliding Brush Tip + Stamped Hanko Seal -->
+    <div class="relative z-10 max-w-4xl mx-auto my-auto flex flex-col items-center">
+      <div id="title-brush-stage" class="relative inline-flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 px-4 py-3">
+        <!-- Gliding Sumi Brush Tip -->
+        <div
+          id="hero-brush-tip"
+          class="pointer-events-none absolute z-30 opacity-0 transition-opacity duration-200"
+          style="left: 0; top: 50%;"
+          aria-hidden="true"
+        >
+          <svg width="34" height="54" viewBox="0 0 34 54" fill="none" class="-translate-x-1/2 -translate-y-full rotate-[24deg]">
+            <rect x="14" y="0" width="6" height="26" rx="2" fill="#4a3728" />
+            <path d="M12 26 L22 26 L19 46 C18 51 16 53 17 54 C15 52 14 49 15 46 Z" fill="#121214" />
+            <circle cx="17" cy="52" r="2.5" fill="#c83e2b" opacity="0.85" />
+          </svg>
+        </div>
+
+        <h1 class="font-calligraphy text-5xl sm:text-7xl md:text-8xl text-sumiBlack leading-tight tracking-wide flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6">
+          <span id="w-1" class="brush-word-mask word-1">When</span>
+          <span id="w-2" class="brush-word-mask word-2">Spirit</span>
+          <span id="w-3" class="brush-word-mask word-3">Finds</span>
+          <span id="w-4" class="brush-word-mask word-4">You</span>
+        </h1>
+
+        <!-- Stamped Vermilion Hanko Seal (#c83e2b) with Ink-Thud Ripple -->
+        <div class="relative inline-flex items-center justify-center ml-1 sm:ml-2">
+          <span class="hanko-ripple-ring opacity-0 absolute inset-0 rounded-md border-2 border-vermilion pointer-events-none"></span>
+          <div
+            class="hanko-stamp-target opacity-0 w-12 h-12 sm:w-16 sm:h-16 rounded-md border-2 border-vermilion bg-vermilion/10 text-vermilion flex flex-col items-center justify-center font-calligraphy leading-none select-none shadow-sm"
+            title="Spirit Seal"
+          >
+            <span class="text-base sm:text-xl">霊</span>
+            <span class="text-base sm:text-xl">縁</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="hero-sub-fade opacity-0 font-poetic font-semibold text-2xl sm:text-3xl text-sumiBlack/90 max-w-xl mx-auto mt-5 leading-snug">
+        An interactive Japanese folklore scroll. Find your way home before first light.
+      </p>
+    </div>
+
+    <!-- Subtle Downward Scroll Indicator Directly Into the Story -->
+    <a
+      href="#scroll-stage"
+      class="hero-sub-fade opacity-0 scroll-cue-anim z-20 inline-flex flex-col items-center gap-1.5 text-sumiBlack/75 hover:text-vermilion transition"
+    >
+      <span class="font-ui text-xs uppercase tracking-[0.28em]">Scroll down</span>
+      <span class="text-lg leading-none">↓</span>
+    </a>
+  </section>
+
+  <!-- =====================================================================
+       2. TOP-TO-BOTTOM VERTICAL EMAKIMONO SCROLL STORY
+       ===================================================================== -->
+  <main id="scroll-stage" class="pt-6 pb-40 px-4 sm:px-8 max-w-6xl mx-auto relative">
+    <div id="scroll-feed" class="space-y-12 sm:space-y-24"></div>
+
+    <!-- ===================================================================
+         3. INLINE YOKAI JOURNAL & CLUES INSCRIBED DIRECTLY ON THE BOOK
+         =================================================================== -->
+    <section id="inline-journal-section" class="mt-28 sm:mt-36 pt-12 border-t border-sumiBlack/15 flex flex-col items-center">
+      <div class="flex flex-col sm:flex-row items-center gap-5 mb-8 text-center sm:text-left">
+        <div class="relative w-28 h-28 sm:w-36 sm:h-36 flex items-center justify-center">
+          <img
+            src="yokai_scrollstory/journal.png"
+            alt="Yokai Journal"
+            class="w-28 h-28 sm:w-36 sm:h-36 object-contain prop-cutout torii-idle"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          />
+          <svg class="hidden w-28 h-28 torii-idle" viewBox="0 0 120 120" fill="none">
+            <rect x="24" y="14" width="72" height="92" rx="4" fill="#2c2b29" stroke="#121214" stroke-width="3"/>
+            <rect x="34" y="24" width="18" height="46" fill="#f4efe6" stroke="#121214" stroke-width="1.5"/>
+            <line x1="84" y1="14" x2="84" y2="106" stroke="#c83e2b" stroke-width="3"/>
+            <circle cx="43" cy="86" r="7" fill="#c83e2b"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="font-calligraphy text-4xl sm:text-5xl text-sumiBlack">Yokai Journal</h2>
+          <p class="font-poetic font-semibold text-xl sm:text-2xl text-sumiBlack/80 mt-1">
+            Spirits encountered and memory sigils awakened along your path.
+          </p>
+        </div>
+      </div>
+
+      <!-- Open Wahon Book Spread for Yokai Entries + 3 Awakened Clues -->
+      <div class="relative w-full max-w-5xl rounded-3xl bg-washiDeep/65 border-2 border-sumiBlack/25 shadow-xl p-5 sm:p-10">
+        <!-- Decorative Center Binding Spine -->
+        <div class="hidden md:block absolute inset-y-4 left-1/2 -translate-x-1/2 w-1 bg-gradient-to-b from-transparent via-vermilion/45 to-transparent"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+          <!-- Left Page: Encountered Yokai -->
+          <div>
+            <div class="flex items-center justify-between border-b border-sumiBlack/20 pb-2 mb-4">
+              <span class="font-calligraphy text-2xl text-sumiBlack">Spirit Records</span>
+              <span class="font-calligraphy text-xl text-vermilion">百鬼</span>
+            </div>
+            <div id="inline-journal-entries" class="space-y-3.5"></div>
+          </div>
+
+          <!-- Right Page: 3 Hidden Memory Clues + Collected Tools -->
+          <div class="flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-sumiBlack/20 pb-2 mb-4">
+                <span class="font-calligraphy text-2xl text-vermilion">Awakened Sigils</span>
+                <span id="inline-clue-tally" class="font-ui text-xs font-bold text-vermilion">0 / 3</span>
+              </div>
+              <div id="inline-clue-entries" class="space-y-3"></div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-sumiBlack/15">
+              <span class="font-calligraphy text-xl text-sumiBlack block mb-2">Satchel Relics</span>
+              <div id="inline-relic-entries" class="grid grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         4. INLINE ENDING FOLKLORE BOOK (TEXT DIRECTLY ON ending_book.png)
+         =================================================================== -->
+    <section id="inline-ending-book-section" class="mt-28 sm:mt-36 pt-12 border-t border-sumiBlack/15 flex flex-col items-center">
+      <div class="text-center mb-6">
+        <h2 class="font-calligraphy text-4xl sm:text-5xl text-sumiBlack">Folklore Ending Book</h2>
+        <p class="font-poetic font-semibold text-xl sm:text-2xl text-sumiBlack/80 mt-1">
+          Turn the pages to read every fate inscribed at the Final Gate.
+        </p>
+      </div>
+
+      <!-- Full-Bleed Open Book Container with ending_book.png & Direct Page Overlay -->
+      <div class="relative w-full max-w-5xl mx-auto">
+        <img
+          src="yokai_scrollstory/ending_book.png"
+          alt="Folklore Ending Book"
+          class="hidden md:block w-full h-auto object-contain prop-cutout select-none pointer-events-none"
+          onerror="this.style.display='none';"
+        />
+
+        <!-- Direct Page Text Overlay Constrained Inside Left & Right Washi Pages -->
+        <div
+          id="ending-book-spread"
+          class="md:absolute md:top-[22%] md:bottom-[18%] md:left-[18%] md:right-[18%] grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 items-stretch overflow-hidden bg-washiDeep/85 md:bg-transparent p-6 md:p-0 rounded-3xl md:rounded-none border border-sumiBlack/20 md:border-0 shadow-lg md:shadow-none"
+        ></div>
+      </div>
+
+      <!-- Page Turn Controls + Reexplore the Spirit World Restart -->
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-4">
+        <button
+          onclick="turnEndingPage(-1)"
+          class="px-5 py-2.5 rounded-full border border-sumiBlack/25 bg-washi hover:bg-sumiBlack hover:text-washi font-brush text-base transition cursor-pointer"
+        >
+          ← Previous Page
+        </button>
+        <span id="ending-page-indicator" class="font-ui text-xs tracking-widest uppercase text-sumiBlack/75 font-bold">
+          Page 1 / 3
+        </span>
+        <button
+          onclick="turnEndingPage(1)"
+          class="px-5 py-2.5 rounded-full border border-sumiBlack/25 bg-washi hover:bg-sumiBlack hover:text-washi font-brush text-base transition cursor-pointer"
+        >
+          Next Page →
+        </button>
+      </div>
+
+      <div class="mt-10">
+        <button
+          onclick="resetPlaythrough()"
+          class="px-8 py-3.5 rounded-full bg-sumiBlack hover:bg-vermilion text-washi font-calligraphy text-2xl sm:text-3xl tracking-wider shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer"
+        >
+          ↻ Reexplore the Spirit World
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /*************************************************************************
+     * 1. HERO BRUSH-TIP GLIDE ANIMATION ("When Spirit Finds You")
+     *************************************************************************/
+    let heroBrushAnimId = null;
+
+    function runHeroBrushGlide() {
+      if (heroBrushAnimId) cancelAnimationFrame(heroBrushAnimId);
+      const stage = document.getElementById('title-brush-stage');
+      const tip = document.getElementById('hero-brush-tip');
+      const words = [
+        { el: document.getElementById('w-1'), start: 150, dur: 680 },
+        { el: document.getElementById('w-2'), start: 680, dur: 720 },
+        { el: document.getElementById('w-3'), start: 1240, dur: 680 },
+        { el: document.getElementById('w-4'), start: 1760, dur: 640 }
+      ];
+      if (!stage || !tip || words.some(w => !w.el)) return;
+
+      const t0 = performance.now();
+
+      function tick(now) {
+        const elapsed = now - t0;
+        const stageRect = stage.getBoundingClientRect();
+        let active = false;
+
+        for (const w of words) {
+          if (elapsed >= w.start && elapsed <= w.start + w.dur) {
+            const p = Math.min(1, Math.max(0, (elapsed - w.start) / w.dur));
+            const r = w.el.getBoundingClientRect();
+            const x = r.left - stageRect.left + r.width * p;
+            const y = r.top - stageRect.top + r.height * 0.62 + Math.sin(p * Math.PI * 3) * 5;
+            tip.style.opacity = '0.92';
+            tip.style.left = `${x.toFixed(1)}px`;
+            tip.style.top = `${y.toFixed(1)}px`;
+            active = true;
+            break;
+          }
+        }
+
+        if (!active) {
+          tip.style.opacity = '0';
+        }
+
+        if (elapsed < 2500) {
+          heroBrushAnimId = requestAnimationFrame(tick);
+        } else {
+          tip.style.opacity = '0';
+          heroBrushAnimId = null;
+        }
+      }
+
+      heroBrushAnimId = requestAnimationFrame(tick);
+    }
+
+    function replayBrushTitle() {
+      const hero = document.getElementById('hero-opening');
+      hero.classList.remove('hero-active');
+      void hero.offsetWidth;
+      hero.classList.add('hero-active');
+      runHeroBrushGlide();
+    }
+
+    /*************************************************************************
+     * 2. AMBIENT SUMI-E INK, EMBER & SNOW CANVAS
+     *************************************************************************/
+    let currentWeatherMode = 'ink'; // 'ink' | 'snow'
+
+    function initInkCanvas() {
+      const canvas = document.getElementById('ink-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const particles = Array.from({ length: 44 }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.8 + 0.9,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.4,
+        alpha: Math.random() * 0.32 + 0.08,
+        accent: i % 7 === 0
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          if (currentWeatherMode === 'snow') {
+            p.x += p.vx - 0.55;
+            p.y += Math.abs(p.vy) + 0.65;
+          } else {
+            p.x += p.vx + Math.sin(p.y * 0.012) * 0.18;
+            p.y += -Math.abs(p.vy) - 0.14;
+          }
+
+          if (p.y < -12) { p.y = height + 12; p.x = Math.random() * width; }
+          if (p.y > height + 12) { p.y = -12; p.x = Math.random() * width; }
+          if (p.x < -12) { p.x = width + 12; }
+          if (p.x > width + 12) { p.x = -12; }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+
+          if (currentWeatherMode === 'snow') {
+            ctx.fillStyle = p.accent
+              ? `rgba(111, 168, 220, ${p.alpha + 0.25})`
+              : `rgba(255, 255, 255, ${p.alpha + 0.35})`;
+          } else {
+            ctx.fillStyle = p.accent
+              ? `rgba(200, 62, 43, ${p.alpha + 0.18})`
+              : `rgba(18, 18, 20, ${p.alpha})`;
+          }
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /*************************************************************************
+     * 3. SCROLL-DRIVEN PARALLAX, DAWN WASH SHIFT & VIEWPORT OBSERVER
+     *************************************************************************/
+    let spiritObserver;
+    let parallaxTicking = false;
+
+    function initObservers() {
+      spiritObserver = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+              const weather = entry.target.getAttribute('data-weather');
+              if (weather) currentWeatherMode = weather;
+            }
+          });
+        },
+        { threshold: 0.16 }
+      );
+    }
+
+    function updateScrollEffects() {
+      const parallaxEls = document.querySelectorAll('[data-parallax]');
+      const vh = window.innerHeight;
+
+      parallaxEls.forEach(el => {
+        const speed = parseFloat(el.getAttribute('data-parallax')) || 0;
+        const rect = el.parentElement.getBoundingClientRect();
+        const offsetRatio = (rect.top + rect.height / 2 - vh / 2) / vh;
+        const shiftY = Math.max(-42, Math.min(42, offsetRatio * speed * 65));
+        el.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+      });
+
+      // Subtle vertical scroll progress -> shifts washi tone toward warm dawn gold
+      const docHeight = Math.max(1, document.documentElement.scrollHeight - vh);
+      const scrollRatio = Math.min(1, Math.max(0, window.scrollY / docHeight));
+      const sunriseBar = document.getElementById('sunrise-bar');
+      if (sunriseBar) {
+        sunriseBar.style.width = `${Math.max(10, Math.round(scrollRatio * 100))}%`;
+      }
+
+      if (scrollRatio > 0.78) {
+        document.body.style.backgroundColor = '#fbe5b4';
+      } else if (scrollRatio > 0.52) {
+        document.body.style.backgroundColor = '#f2e4c7';
+      } else if (scrollRatio > 0.25) {
+        document.body.style.backgroundColor = '#efe7d8';
+      } else {
+        document.body.style.backgroundColor = '#f4efe6';
+      }
+
+      parallaxTicking = false;
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!parallaxTicking) {
+          parallaxTicking = true;
+          requestAnimationFrame(updateScrollEffects);
+        }
+      },
+      { passive: true }
+    );
+
+    /*************************************************************************
+     * 4. OVERSIZED YOKAI COMPOSITIONS (EXACT yokai_scrollstory/*.png + INLINE SVGs)
+     *************************************************************************/
+    function getInlineFallbackSvg(type) {
+      switch (type) {
+        case 'torii':
+          return `
+            <svg class="hidden w-[300px] sm:w-[440px] h-auto" viewBox="0 0 260 240" fill="none">
+              <path d="M16 46 Q130 66 244 46 L236 62 Q130 80 24 62 Z" fill="#c83e2b" stroke="#121214" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M34 86 L226 86 L226 98 L34 98 Z" fill="#c83e2b" stroke="#121214" stroke-width="3.5"/>
+              <rect x="119" y="58" width="22" height="30" fill="#f4efe6" stroke="#121214" stroke-width="3"/>
+              <text x="130" y="79" text-anchor="middle" fill="#121214" font-family="serif" font-size="14" font-weight="bold">妖</text>
+              <path d="M72 60 L66 222 M188 60 L194 222" stroke="#121214" stroke-width="14" stroke-linecap="round"/>
+              <path d="M72 60 L66 222 M188 60 L194 222" stroke="#c83e2b" stroke-width="5.5" stroke-linecap="round"/>
+              <path d="M46 222 Q130 214 214 222" stroke="#121214" stroke-width="4" stroke-linecap="round"/>
+            </svg>`;
+        case 'kitsune':
+          return `
+            <svg class="hidden w-[330px] sm:w-[480px] h-auto" viewBox="0 0 320 300" fill="none">
+              <!-- Nine Flowing Sumi-e Tails with Vermilion Tips -->
+              <path d="M165 210 C225 185, 275 125, 255 68 C242 98, 212 136, 175 170" stroke="#121214" stroke-width="6" fill="#f4efe6" stroke-linecap="round"/>
+              <path d="M255 68 C249 84, 241 96, 232 106" stroke="#c83e2b" stroke-width="7" stroke-linecap="round"/>
+              <path d="M172 218 C245 205, 295 162, 292 106 C272 132, 236 162, 185 186" stroke="#121214" stroke-width="6" fill="#f4efe6" stroke-linecap="round"/>
+              <path d="M292 106 C284 120, 274 132, 262 141" stroke="#c83e2b" stroke-width="7" stroke-linecap="round"/>
+              <path d="M170 226 C240 232, 296 205, 304 156 C276 174, 238 192, 184 205" stroke="#121214" stroke-width="6" fill="#f4efe6" stroke-linecap="round"/>
+              <path d="M304 156 C292 167, 279 175, 265 181" stroke="#c83e2b" stroke-width="7" stroke-linecap="round"/>
+              <path d="M160 232 C220 256, 278 248, 292 212 C264 218, 224 222, 174 220" stroke="#121214" stroke-width="6" fill="#f4efe6" stroke-linecap="round"/>
+              <path d="M292 212 C278 218, 264 221, 250 222" stroke="#c83e2b" stroke-width="7" stroke-linecap="round"/>
+              <!-- Fox Body & Poised Head -->
+              <path d="M114 236 C112 184, 126 142, 146 112 C164 138, 174 182, 168 236 Z" fill="#f4efe6" stroke="#121214" stroke-width="6.5" stroke-linejoin="round"/>
+              <path d="M126 114 L116 68 L142 94 L158 64 L162 104 C174 114, 176 128, 152 134 C132 138, 120 126, 126 114 Z" fill="#f4efe6" stroke="#121214" stroke-width="6" stroke-linejoin="round"/>
+              <!-- Vermilion Eye & Suzu Bell -->
+              <path d="M150 112 L162 110" stroke="#c83e2b" stroke-width="4" stroke-linecap="round"/>
+              <path d="M128 134 Q146 148 164 134" stroke="#c83e2b" stroke-width="4" fill="none"/>
+              <circle cx="146" cy="150" r="8" fill="#c83e2b" stroke="#121214" stroke-width="2.5"/>
+              <path d="M88 242 Q185 234 276 244" stroke="#121214" stroke-width="5" stroke-linecap="round"/>
+            </svg>`;
+        case 'kappa':
+          return `
+            <svg class="hidden w-[330px] sm:w-[470px] h-auto" viewBox="0 0 320 290" fill="none">
+              <!-- Turtle Shell -->
+              <path d="M138 118 C186 104, 232 138, 224 196 C192 206, 156 202, 134 184 Z" fill="#e6ddc8" stroke="#121214" stroke-width="7" stroke-linejoin="round"/>
+              <path d="M156 126 L186 156 L166 192 M186 156 L220 158" stroke="#121214" stroke-width="4"/>
+              <!-- Crouching Limbs & Head -->
+              <path d="M98 112 C96 86, 134 78, 154 102 C164 118, 152 142, 128 144 C106 146, 96 130, 98 112 Z" fill="#f4efe6" stroke="#121214" stroke-width="6.5"/>
+              <!-- Jade Water Dish on Crown -->
+              <ellipse cx="126" cy="90" rx="22" ry="7" fill="#3b7a57" stroke="#121214" stroke-width="3.5"/>
+              <path d="M118 80 Q126 70 132 82" stroke="#3b7a57" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Beak & Intense Eye -->
+              <path d="M98 118 L80 124 L98 130" fill="#e6ddc8" stroke="#121214" stroke-width="4.5" stroke-linejoin="round"/>
+              <circle cx="112" cy="110" r="3.5" fill="#121214"/>
+              <!-- Webbed Arms & Legs -->
+              <path d="M126 144 C108 172, 102 198, 94 218 M158 184 C178 194, 186 212, 174 226" stroke="#121214" stroke-width="7" stroke-linecap="round"/>
+              <!-- River Swirls -->
+              <path d="M44 236 Q110 222 178 238 T282 232" stroke="#121214" stroke-width="5" stroke-linecap="round"/>
+              <path d="M68 254 Q146 244 244 256" stroke="#3b7a57" stroke-width="4" stroke-linecap="round"/>
+            </svg>`;
+        case 'rokurokubi':
+          return `
+            <svg class="hidden w-[320px] sm:w-[460px] h-auto" viewBox="0 0 300 320" fill="none">
+              <!-- Seated Kimono & Amber Obi Sash -->
+              <path d="M92 284 L118 192 L176 192 L206 284 Z" fill="#f4efe6" stroke="#121214" stroke-width="6.5" stroke-linejoin="round"/>
+              <rect x="116" y="216" width="62" height="24" rx="3" fill="#d97724" stroke="#121214" stroke-width="4"/>
+              <!-- Sinuous Serpentine Elongated Neck -->
+              <path d="M142 192 C110 156, 206 136, 184 96 C168 68, 128 76, 146 48" stroke="#121214" stroke-width="18" stroke-linecap="round"/>
+              <path d="M142 192 C110 156, 206 136, 184 96 C168 68, 128 76, 146 48" stroke="#f4efe6" stroke-width="9" stroke-linecap="round"/>
+              <!-- Floating Edo Hair & Serene Face -->
+              <path d="M132 34 C154 14, 198 22, 194 52 C190 72, 166 74, 152 64" fill="#121214"/>
+              <ellipse cx="158" cy="48" rx="16" ry="20" fill="#f4efe6" stroke="#121214" stroke-width="4.5"/>
+              <path d="M150 45 L156 46 M162 46 L168 45 M156 56 L162 56" stroke="#121214" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`;
+        case 'nurikabe':
+          return `
+            <svg class="hidden w-[320px] sm:w-[460px] h-auto" viewBox="0 0 300 310" fill="none">
+              <!-- Monolithic Sumi-e Stone Wall -->
+              <path d="M76 268 L84 44 L216 34 L232 264 Z" fill="#d8d2c5" stroke="#121214" stroke-width="9" stroke-linejoin="round"/>
+              <path d="M84 86 L218 78 M82 142 L222 134 M80 204 L226 196" stroke="#121214" stroke-width="6" stroke-linecap="round"/>
+              <!-- Indigo Spirit Mist & Glowing Eyes -->
+              <ellipse cx="152" cy="112" rx="46" ry="24" fill="#2c3e6b" opacity="0.35"/>
+              <path d="M122 110 Q134 104 144 110 Q134 116 122 110 Z" fill="#f4efe6" stroke="#121214" stroke-width="3"/>
+              <path d="M162 110 Q174 104 184 110 Q174 116 162 110 Z" fill="#f4efe6" stroke="#121214" stroke-width="3"/>
+              <path d="M138 134 Q154 130 170 134" stroke="#121214" stroke-width="4" stroke-linecap="round"/>
+              <!-- Vertical Indigo Seal Script -->
+              <text x="153" y="182" text-anchor="middle" fill="#2c3e6b" font-family="serif" font-size="22" font-weight="bold">塗</text>
+              <text x="153" y="222" text-anchor="middle" fill="#2c3e6b" font-family="serif" font-size="22" font-weight="bold">壁</text>
+            </svg>`;
+        case 'yukionna':
+          return `
+            <svg class="hidden w-[320px] sm:w-[470px] h-auto" viewBox="0 0 310 310" fill="none">
+              <!-- Swirling Ice-Blue Frost Breath -->
+              <path d="M174 84 C204 74, 224 92, 246 76 C260 66, 274 74, 282 64" stroke="#6fa8dc" stroke-width="5" stroke-linecap="round"/>
+              <!-- Flowing Windblown Kimono Sleeves & Robe -->
+              <path d="M138 104 C96 102, 62 118, 36 106 C58 136, 98 144, 128 134 L112 232 C142 252, 184 246, 204 220 L182 134 C214 146, 250 134, 274 112 C244 116, 206 106, 174 104 Z" fill="#f4efe6" stroke="#121214" stroke-width="6.5" stroke-linejoin="round"/>
+              <!-- Long Windblown Black Hair & Pale Face -->
+              <path d="M136 74 C112 76, 86 92, 66 84 C84 104, 114 106, 134 98" fill="#121214"/>
+              <ellipse cx="156" cy="78" rx="17" ry="22" fill="#f4efe6" stroke="#121214" stroke-width="5"/>
+              <path d="M148 76 L154 77 M162 77 L168 76" stroke="#121214" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Sumi-e Wind Swirls Below -->
+              <path d="M48 264 Q156 244 264 266" stroke="#121214" stroke-width="5" stroke-linecap="round"/>
+              <path d="M84 282 Q174 270 246 284" stroke="#6fa8dc" stroke-width="4" stroke-linecap="round"/>
+            </svg>`;
+      }
+      return '';
+    }
+
+    function buildSceneVisual(panelNum, isClueFound) {
+      switch (panelNum) {
+        case 1:
+        case 2:
+          return `
+            <div data-weather="ink" class="spirit-stage enter-mist relative w-full h-[380px] sm:h-[520px] flex items-center justify-center overflow-visible">
+              <div data-parallax="-0.25" class="w-full h-full flex items-center justify-center">
+                <div class="torii-idle flex items-center justify-center">
+                  <img
+                    src="yokai_scrollstory/torigate.png"
+                    alt="Torii Gate"
+                    class="max-h-[360px] sm:max-h-[500px] w-auto object-contain spirit-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  ${getInlineFallbackSvg('torii')}
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 3:
+          // KITSUNE: Sweeps in from RIGHT + clickable kitsune_kanji.png
+          return `
+            <div data-weather="ink" class="spirit-stage enter-right relative w-full h-[420px] sm:h-[550px] flex items-center justify-center overflow-visible">
+              <div data-parallax="0.24" class="relative flex items-center justify-center">
+                <div class="idle-kitsune flex items-center justify-center">
+                  <img
+                    src="yokai_scrollstory/kitsune.png"
+                    alt="Kitsune"
+                    class="max-h-[420px] sm:max-h-[540px] w-auto object-contain spirit-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  ${getInlineFallbackSvg('kitsune')}
+                </div>
+                <!-- Hidden Clue #1: Vermilion Kitsune Kanji -->
+                <button
+                  id="sigil-clue_1"
+                  onclick="discoverClue('clue_1')"
+                  class="clue-kanji-anim ${isClueFound ? 'clue-discovered' : ''} absolute -left-2 sm:-left-12 top-1/4 z-20 p-2 rounded-full cursor-pointer focus:outline-none"
+                  title="Touch the glowing foxfire kanji"
+                >
+                  <img
+                    src="yokai_scrollstory/kitsune_kanji.png"
+                    alt="Kitsune Kanji"
+                    class="w-16 h-16 sm:w-24 sm:h-24 object-contain prop-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  <span class="hidden font-calligraphy text-5xl sm:text-6xl text-vermilion drop-shadow">狐</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+        case 4:
+          // KAPPA: Rises from BOTTOM-LEFT + river bob idle
+          return `
+            <div data-weather="ink" class="spirit-stage enter-bottom-left relative w-full h-[420px] sm:h-[550px] flex items-center justify-center overflow-visible">
+              <div data-parallax="0.26" class="relative flex items-center justify-center">
+                <div class="idle-kappa flex items-center justify-center">
+                  <img
+                    src="yokai_scrollstory/kappa.png"
+                    alt="Kappa"
+                    class="max-h-[420px] sm:max-h-[540px] w-auto object-contain spirit-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  ${getInlineFallbackSvg('kappa')}
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 5:
+          // ROKUROKUBI: Descends from TOP + clickable swinging rokurokubi_lantern.png
+          return `
+            <div data-weather="ink" class="spirit-stage enter-top relative w-full h-[420px] sm:h-[550px] flex items-center justify-center overflow-visible">
+              <div data-parallax="0.22" class="relative flex items-center justify-center">
+                <div class="idle-rokurokubi flex items-center justify-center">
+                  <img
+                    src="yokai_scrollstory/rokurokubi.png"
+                    alt="Rokurokubi"
+                    class="max-h-[420px] sm:max-h-[540px] w-auto object-contain spirit-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  ${getInlineFallbackSvg('rokurokubi')}
+                </div>
+                <!-- Hidden Clue #2: Swinging Amber Lantern -->
+                <button
+                  id="sigil-clue_2"
+                  onclick="discoverClue('clue_2')"
+                  class="clue-lantern-anim ${isClueFound ? 'clue-discovered' : ''} absolute -top-4 left-2 sm:left-4 z-20 p-1 cursor-pointer focus:outline-none"
+                  title="Inspect the glowing amber lantern"
+                >
+                  <img
+                    src="yokai_scrollstory/rokurokubi_lantern.png"
+                    alt="Amber Lantern"
+                    class="w-20 h-24 sm:w-24 sm:h-32 object-contain prop-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  <svg class="hidden w-16 h-24" viewBox="0 0 64 96" fill="none">
+                    <line x1="32" y1="0" x2="32" y2="18" stroke="#121214" stroke-width="3"/>
+                    <rect x="16" y="18" width="32" height="58" rx="14" fill="#d97724" stroke="#121214" stroke-width="3.5"/>
+                    <line x1="16" y1="36" x2="48" y2="36" stroke="#121214" stroke-width="2"/>
+                    <line x1="16" y1="56" x2="48" y2="56" stroke="#121214" stroke-width="2"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+        case 6:
+          // NURIKABE: Heaves inward from LEFT + clickable Indigo Eye-Mark (nurikabe_eyemask.png)
+          return `
+            <div data-weather="ink" class="spirit-stage enter-left-heavy relative w-full h-[420px] sm:h-[550px] flex items-center justify-center overflow-visible">
+              <div data-parallax="0.2" class="relative flex items-center justify-center">
+                <div class="idle-nurikabe flex items-center justify-center">
+                  <img
+                    src="yokai_scrollstory/nurikabe.png"
+                    alt="Nurikabe"
+                    class="max-h-[420px] sm:max-h-[540px] w-auto object-contain spirit-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  ${getInlineFallbackSvg('nurikabe')}
+                </div>
+                <!-- Hidden Clue #3: Indigo Eye-Mark (nurikabe_eyemask.png) -->
+                <button
+                  id="sigil-clue_3"
+                  onclick="discoverClue('clue_3')"
+                  class="clue-eye-anim ${isClueFound ? 'clue-discovered' : ''} absolute bottom-8 right-0 sm:-right-8 z-20 p-1.5 rounded-2xl cursor-pointer focus:outline-none"
+                  title="Touch the indigo spirit eye-mark"
+                >
+                  <img
+                    src="yokai_scrollstory/nurikabe_eyemask.png"
+                    alt="Nurikabe Eye-Mark"
+                    class="w-20 h-16 sm:w-28 sm:h-20 object-contain prop-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  <span class="hidden px-4 py-2 rounded-full bg-nurikabeIndigo/90 text-washi border border-iceBlue/70 flex items-center gap-2">
+                    <span class="text-iceBlue text-base">◉</span>
+                    <span class="font-brush text-sm tracking-widest">印</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          `;
+
+        case 7:
+          // YUKI-ONNA: Drifts diagonally from TOP-RIGHT + snow particle shift
+          return `
+            <div data-weather="snow" class="spirit-stage enter-top-right relative w-full h-[420px] sm:h-[550px] flex items-center justify-center overflow-visible">
+              <div data-parallax="0.28" class="relative flex items-center justify-center">
+                <div class="idle-yukionna flex items-center justify-center">
+                  <img
+                    src="yokai_scrollstory/yuki-onna.png"
+                    alt="Yuki-onna"
+                    class="max-h-[420px] sm:max-h-[540px] w-auto object-contain spirit-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  ${getInlineFallbackSvg('yukionna')}
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 8:
+          return `
+            <div data-weather="ink" class="spirit-stage enter-mist relative w-full h-[380px] sm:h-[520px] flex items-center justify-center overflow-visible">
+              <div data-parallax="-0.22" class="relative flex items-center justify-center">
+                <div class="torii-idle flex items-center justify-center">
+                  <img
+                    src="yokai_scrollstory/torigate.png"
+                    alt="Final Torii Gate"
+                    class="max-h-[360px] sm:max-h-[500px] w-auto object-contain spirit-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  ${getInlineFallbackSvg('torii')}
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 9:
+          return `
+            <div data-weather="ink" class="spirit-stage enter-right relative w-full h-[420px] sm:h-[540px] flex items-center justify-center overflow-visible">
+              <div class="relative flex items-center justify-center">
+                <div class="idle-kitsune flex items-center justify-center">
+                  <img
+                    src="yokai_scrollstory/kitsune.png"
+                    alt="Kitsune Awakening"
+                    class="max-h-[420px] sm:max-h-[520px] w-auto object-contain spirit-cutout"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  ${getInlineFallbackSvg('kitsune')}
+                </div>
+                <img
+                  src="yokai_scrollstory/kitsune_kanji.png"
+                  alt="Awakened Sigil"
+                  class="w-24 h-24 sm:w-32 sm:h-32 object-contain prop-cutout -ml-8 clue-kanji-anim"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                />
+                <span class="hidden font-calligraphy text-6xl text-vermilion -ml-4 clue-kanji-anim">狐</span>
+              </div>
+            </div>
+          `;
+      }
+      return '';
+    }
+
+    /*************************************************************************
+     * 5. TOOLS, YOKAI & ENDINGS DATABASE (EXACT yokai_scrollstory/*.png PATHS)
+     *************************************************************************/
+    const TOOLS_DB = {
+      fox_bell: {
+        id: 'fox_bell',
+        name: 'Suzu Bell',
+        img: 'yokai_scrollstory/suzu_bell.png',
+        usablePanels: [3, 4, 6, 8],
+        desc: 'Vermilion-corded shrine bell that parts unseen spirit barriers.'
+      },
+      river_stone: {
+        id: 'river_stone',
+        name: 'Water-Stone',
+        img: 'yokai_scrollstory/kappa_waterstone.png',
+        usablePanels: [4, 5, 6, 7],
+        desc: 'Jade river stone humming with the stillness of deep mountain pools.'
+      },
+      kimono_sleeve: {
+        id: 'kimono_sleeve',
+        name: 'Ripped Sleeve',
+        img: 'yokai_scrollstory/kimono_sleeve.png',
+        usablePanels: [5, 6, 7],
+        desc: 'Torn wave-patterned silk torn free during a midnight escape.'
+      },
+      snow_crystal: {
+        id: 'snow_crystal',
+        name: 'Frost Tear',
+        img: 'yokai_scrollstory/frost_tear.png',
+        usablePanels: [7, 8],
+        desc: 'Crystalline winter tear that cools the threshold of dawn.'
+      }
+    };
+
+    const YOKAI_DB = {
+      kitsune: { id: 'kitsune', name: 'Kitsune', kanji: '狐', img: 'yokai_scrollstory/kitsune.png', note: 'Nine-tailed messenger of foxfire; offered guidance through the bamboo mist.' },
+      kappa: { id: 'kappa', name: 'Kappa', kanji: '河童', img: 'yokai_scrollstory/kappa.png', note: 'River guardian bound by old etiquette and the jade water crowning its head.' },
+      rokurokubi: { id: 'rokurokubi', name: 'Rokurokubi', kanji: 'ろくろ首', img: 'yokai_scrollstory/rokurokubi.png', note: 'Midnight innkeeper whose neck uncoils silently through the rafters.' },
+      nurikabe: { id: 'nurikabe', name: 'Nurikabe', kanji: '塗壁', img: 'yokai_scrollstory/nurikabe.png', note: 'Unseen mountain barrier that yields when struck at its stone base.' },
+      yukionna: { id: 'yukionna', name: 'Yuki-onna', kanji: '雪女', img: 'yokai_scrollstory/yuki-onna.png', note: 'Snow spirit drifting above the gale without leaving a single footprint.' }
+    };
+
+    const CLUES_DB = [
+      { id: 'clue_1', title: 'Foxfire Kanji', text: 'The vermilion foxfire curled around your wrist without burning.' },
+      { id: 'clue_2', title: 'Amber Lantern', text: 'In the inn’s bronze mirror, your body cast no shadow.' },
+      { id: 'clue_3', title: 'Indigo Seal', text: 'You read the spirit-script carved into Nurikabe effortlessly.' }
+    ];
+
+    const ENDINGS_DB = [
+      {
+        id: 1,
+        title: 'The Escape',
+        kanji: '帰還',
+        summary: 'You step beneath the torii at first light, returning safely to the waking human world.'
+      },
+      {
+        id: 2,
+        title: 'The Forgotten',
+        kanji: '忘却',
+        summary: 'Dawn never reaches your path; your name dissolves into the mountain mist forever.'
+      },
+      {
+        id: 3,
+        title: 'The Companion',
+        kanji: '共生',
+        summary: 'Chimes of spirit goodwill ring at your belt as you choose to remain among the yokai.'
+      },
+      {
+        id: 4,
+        title: 'The Night Parade',
+        kanji: '百鬼夜行',
+        summary: 'A hundred lanterns ignite—you don a fox mask and march in the Hyakki Yagyō.'
+      },
+      {
+        id: 5,
+        title: 'The Awakening',
+        kanji: '覚醒',
+        isSecret: true,
+        summary: 'You were never human—a forgotten spirit called home by the forest before sunrise.'
+      }
+    ];
+
+    /*************************************************************************
+     * 6. STATE & PERSISTENCE (NON-REPEATING YOKAI ENCOUNTERS)
+     *************************************************************************/
+    const STORAGE_KEY = 'wsfy_folklore_v6';
+    const RUN_SESSION_KEY = 'wsfy_active_run_v6';
+
+    function loadPersistent() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { unlockedEndings: [] };
+    }
+
+    function savePersistent(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function persistActiveRun() {
+      try {
+        sessionStorage.setItem(RUN_SESSION_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadActiveRun() {
+      try {
+        const raw = sessionStorage.getItem(RUN_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.history) && parsed.history.length > 0) {
+          parsed.completedYokai = Array.isArray(parsed.completedYokai) ? parsed.completedYokai : [];
+          parsed.usedTools = Array.isArray(parsed.usedTools) ? parsed.usedTools : [];
+          return parsed;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    let persistent = loadPersistent();
+    let endingBookPage = 0;
+    let state = {
+      history: [],
+      completedYokai: [],
+      charms: [],
+      usedTools: [],
+      clues: [],
+      journal: {},
+      spiritAffinity: 0,
+      timeLost: 0
+    };
+
+    function markYokaiCompleted(yokaiKey) {
+      if (!yokaiKey) return;
+      state.journal[yokaiKey] = true;
+      if (!state.completedYokai.includes(yokaiKey)) {
+        state.completedYokai.push(yokaiKey);
+      }
+    }
+
+    /*************************************************************************
+     * 7. STORY NODES (WITH CLEAR TOOL-USE TRIGGERS & NON-REPEATING LOCKS)
+     *************************************************************************/
+    function getPanelBlueprint(panelNum) {
+      switch (panelNum) {
+        case 1:
+          return {
+            title: 'The Beginning',
+            yokaiKey: null,
+            line: 'An unfamiliar village at dusk. A stone path vanishes into the cedar mist.',
+            choices: [
+              {
+                label: 'Enter the forest',
+                action: () => ({
+                  outcome: 'Lanterns wink out behind you as the mist swallows the trail.',
+                  nextPanel: 2
+                })
+              },
+              {
+                label: 'Turn back',
+                action: () => {
+                  state.timeLost += 1;
+                  return {
+                    outcome: 'The village has vanished—every road behind you leads deeper into the pines.',
+                    nextPanel: 2
+                  };
+                }
+              }
+            ]
+          };
+
+        case 2:
+          return {
+            title: 'The Spirit World',
+            yokaiKey: null,
+            line: 'You pass beneath a weathered torii. Embers drift upward—find your way home before sunrise.',
+            choices: [
+              {
+                label: 'Follow the drifting embers',
+                action: () => {
+                  state.journal['kitsune'] = true;
+                  return {
+                    outcome: 'Nine vermilion-tipped tails sway inside the bamboo mist.',
+                    nextPanel: 3
+                  };
+                }
+              }
+            ]
+          };
+
+        case 3:
+          return {
+            title: 'Kitsune',
+            yokaiKey: 'kitsune',
+            clueId: 'clue_1',
+            line: '“The mountain paths lie to humans,” the fox murmurs. “Let me guide you.”',
+            choices: [
+              {
+                label: 'Trust it',
+                action: () => {
+                  markYokaiCompleted('kitsune');
+                  state.spiritAffinity += 2;
+                  addTool('fox_bell');
+                  return {
+                    outcome: 'It places the Suzu Bell in your palm—click it in your satchel whenever unseen magic blocks your path.',
+                    nextPanel: 4
+                  };
+                }
+              },
+              {
+                label: 'Question it',
+                action: () => {
+                  markYokaiCompleted('kitsune');
+                  state.spiritAffinity += 1;
+                  addTool('fox_bell');
+                  return {
+                    outcome: '“Clever eyes—just like before.” It leaves the Suzu Bell at your feet.',
+                    nextPanel: 4
+                  };
+                }
+              },
+              {
+                label: 'Walk away',
+                action: () => {
+                  markYokaiCompleted('kitsune');
+                  state.spiritAffinity -= 1;
+                  state.timeLost += 1;
+                  return {
+                    outcome: 'Soft laughter follows you into the thickening fog.',
+                    nextPanel: 4
+                  };
+                }
+              }
+            ]
+          };
+
+        case 4:
+          return {
+            title: 'Kappa',
+            yokaiKey: 'kappa',
+            line: 'At the river crossing, a shelled spirit crouches with jade water brimming atop its crown.',
+            choices: [
+              {
+                label: 'Bow respectfully',
+                action: () => {
+                  markYokaiCompleted('kappa');
+                  state.spiritAffinity += 2;
+                  addTool('river_stone');
+                  return {
+                    outcome: 'It bows in return, gifting the jade Water-Stone to calm restless spirits ahead.',
+                    nextPanel: 5
+                  };
+                }
+              },
+              {
+                label: 'Accept its challenge',
+                action: () => {
+                  markYokaiCompleted('kappa');
+                  state.spiritAffinity += 1;
+                  return {
+                    outcome: 'Impressed by your grip, it laughs and parts the river stones.',
+                    nextPanel: 5
+                  };
+                }
+              },
+              {
+                label: 'Run away',
+                action: () => {
+                  markYokaiCompleted('kappa');
+                  state.spiritAffinity -= 2;
+                  state.timeLost += 1;
+                  return {
+                    outcome: 'Cold spray lashes your heels as you scramble up the far bank.',
+                    nextPanel: 5
+                  };
+                }
+              }
+            ]
+          };
+
+        case 5:
+          return {
+            title: 'Rokurokubi',
+            yokaiKey: 'rokurokubi',
+            clueId: 'clue_2',
+            line: 'Midnight at a wooden inn. Above your futon, the host’s neck uncoils across the rafters.',
+            choices: [
+              {
+                label: 'Pretend to sleep',
+                action: () => {
+                  markYokaiCompleted('rokurokubi');
+                  state.spiritAffinity += 1;
+                  return {
+                    outcome: 'She withdraws before first light, leaving the sliding doors unlatched.',
+                    nextPanel: 6
+                  };
+                }
+              },
+              {
+                label: 'Confront her calmly',
+                action: () => {
+                  markYokaiCompleted('rokurokubi');
+                  state.spiritAffinity += 2;
+                  addTool('kimono_sleeve');
+                  return {
+                    outcome: 'Unfrightened by her true shape, she gifts you a wave-patterned Kimono Sleeve.',
+                    nextPanel: 6
+                  };
+                }
+              },
+              {
+                label: 'Escape into the night',
+                action: () => {
+                  markYokaiCompleted('rokurokubi');
+                  state.spiritAffinity -= 1;
+                  addTool('kimono_sleeve');
+                  return {
+                    outcome: 'You tear free through the shoji screens—clutching a Ripped Kimono Sleeve.',
+                    nextPanel: 6
+                  };
+                }
+              }
+            ]
+          };
+
+        case 6:
+          return {
+            title: 'Nurikabe',
+            yokaiKey: 'nurikabe',
+            clueId: 'clue_3',
+            line: 'An invisible wall seals the mountain pass, faint indigo markings glowing along its base.',
+            choices: [
+              {
+                label: state.charms.includes('fox_bell') ? 'Ring the Suzu Bell & tap its base' : 'Investigate the base',
+                action: () => {
+                  markYokaiCompleted('nurikabe');
+                  state.spiritAffinity += 1;
+                  return {
+                    outcome: 'Tapping the stone base makes the unseen giant rumble aside.',
+                    nextPanel: 7
+                  };
+                }
+              },
+              {
+                label: 'Push through',
+                action: () => {
+                  markYokaiCompleted('nurikabe');
+                  state.timeLost += 1;
+                  return {
+                    outcome: 'Unmoving air bruises your shoulder and costs precious hours.',
+                    nextPanel: 7
+                  };
+                }
+              },
+              {
+                label: 'Find another route',
+                action: () => {
+                  markYokaiCompleted('nurikabe');
+                  state.timeLost += 1;
+                  return {
+                    outcome: 'A steep ravine bypasses the ridge as the sky begins to pale.',
+                    nextPanel: 7
+                  };
+                }
+              }
+            ]
+          };
+
+        case 7:
+          return {
+            title: 'Yuki-onna',
+            yokaiKey: 'yukionna',
+            line: '“The gale will freeze your bones,” she whispers through drifting frost. “Rest with me.”',
+            choices: [
+              {
+                label: 'Ask about her past',
+                action: () => {
+                  markYokaiCompleted('yukionna');
+                  state.spiritAffinity += 2;
+                  addTool('snow_crystal');
+                  return {
+                    outcome: 'Touched by your gentleness, she parts the blizzard and gifts a Frost Tear.',
+                    nextPanel: 8
+                  };
+                }
+              },
+              {
+                label: 'Refuse politely',
+                action: () => {
+                  markYokaiCompleted('yukionna');
+                  state.spiritAffinity += 1;
+                  return {
+                    outcome: 'She bows in the snowstorm, revealing the distant torii gate.',
+                    nextPanel: 8
+                  };
+                }
+              },
+              {
+                label: 'Accept her shelter',
+                action: () => {
+                  markYokaiCompleted('yukionna');
+                  state.spiritAffinity -= 2;
+                  state.timeLost += 2;
+                  return {
+                    outcome: 'Ice creeps up your sleeves before you break free into the snow.',
+                    nextPanel: 8
+                  };
+                }
+              }
+            ]
+          };
+
+        case 8: {
+          const awakened = state.clues.length >= 3;
+          return {
+            title: 'The Final Gate',
+            yokaiKey: null,
+            line: awakened
+              ? 'First light touches the torii—yet the forest spirits bow as you approach.'
+              : 'First light touches the torii. Human daylight waits beyond; spirit lanterns behind.',
+            choices: awakened
+              ? [
+                  {
+                    label: '✦ Turn toward the Kitsune (3/3 Clues Awakened)',
+                    isSecretBtn: true,
+                    action: () => ({
+                      outcome: 'The nine-tailed fox steps from the dawn mist, bowing low.',
+                      nextPanel: 9
+                    })
+                  },
+                  {
+                    label: 'Cross the gate toward sunrise',
+                    action: () => finalizeStandardEnding()
+                  }
+                ]
+              : [
+                  {
+                    label: 'Step beneath the Final Gate',
+                    action: () => finalizeStandardEnding()
+                  }
+                ]
+          };
+        }
+
+        case 9:
+          return {
+            title: 'The Awakening',
+            yokaiKey: null,
+            isSecretPanel: true,
+            line: '“You were never human,” the Kitsune whispers. “You are a forgotten yokai who wandered into the mortal world.”',
+            choices: [
+              {
+                label: 'Remember your past',
+                action: () =>
+                  finalizeSecretEnding('Memories flood back like foxfire—you return home to the spirit forest.')
+              },
+              {
+                label: 'Remain human',
+                action: () =>
+                  finalizeSecretEnding('You reject the truth and step across the gate into fragile daylight.')
+              },
+              {
+                label: 'Ask the Kitsune to stay',
+                action: () =>
+                  finalizeSecretEnding('“Centuries ago, you saved a wounded fox.” Side by side, you walk into the dawn.')
+              }
+            ]
+          };
+      }
+    }
+
+    /*************************************************************************
+     * 8. ACTIVE TOOL USAGE SYSTEM (CLICKING TOOLS IN SATCHEL)
+     *************************************************************************/
+    function addTool(id) {
+      if (!state.charms.includes(id)) {
+        state.charms.push(id);
+        const tool = TOOLS_DB[id];
+        showToast(`Tool Acquired: ${tool.name}`);
+        updateAllUI(id);
+      }
+    }
+
+    function useToolFromSatchel(toolId) {
+      if (!state.charms.includes(toolId)) return;
+      const currentEntry = state.history[state.history.length - 1];
+      if (!currentEntry || currentEntry.chosenIndex !== null) {
+        showToast('Scroll to an active encounter to use this tool.');
+        return;
+      }
+
+      const panelNum = currentEntry.panelNum;
+      const tool = TOOLS_DB[toolId];
+
+      if (!tool.usablePanels.includes(panelNum)) {
+        showToast(`${tool.name} hums quietly—save it for a spirit obstacle.`);
+        return;
+      }
+
+      // Trigger dramatic visual burst + resolve current encounter with special tool outcome!
+      triggerToolBurst(tool);
+      state.usedTools.push(toolId);
+
+      let outcomeText = '';
+      let nextPanel = panelNum + 1;
+      let ending = null;
+
+      if (toolId === 'fox_bell' && panelNum === 4) {
+        markYokaiCompleted('kappa');
+        state.spiritAffinity += 2;
+        addTool('river_stone');
+        outcomeText = 'You ring the Suzu Bell—its clear chime stills the river and earns the Kappa’s Water-Stone!';
+      } else if (toolId === 'fox_bell' && panelNum === 6) {
+        markYokaiCompleted('nurikabe');
+        state.spiritAffinity += 2;
+        outcomeText = 'The Suzu Bell’s vermilion resonance shatters Nurikabe’s illusion, opening a clear mountain path!';
+      } else if (toolId === 'river_stone' && panelNum === 5) {
+        markYokaiCompleted('rokurokubi');
+        state.spiritAffinity += 2;
+        outcomeText = 'You place the cool Water-Stone on the tatami—its river mist lulls the Rokurokubi back to sleep.';
+      } else if (toolId === 'river_stone' && panelNum === 6) {
+        markYokaiCompleted('nurikabe');
+        state.spiritAffinity += 2;
+        outcomeText = 'Pressed against the unseen barrier, the Water-Stone dissolves the stone wall like morning fog!';
+      } else if (toolId === 'river_stone' && panelNum === 7) {
+        markYokaiCompleted('yukionna');
+        state.spiritAffinity += 2;
+        addTool('snow_crystal');
+        outcomeText = 'The jade Water-Stone mirrors Yuki-onna’s gaze; moved, she gifts you a Frost Tear.';
+      } else if (toolId === 'kimono_sleeve' && (panelNum === 6 || panelNum === 7)) {
+        markYokaiCompleted(currentEntry.blueprint.yokaiKey);
+        state.spiritAffinity += 2;
+        outcomeText = 'You wave the wave-embroidered Kimono Sleeve—the spirit mistakes you for kin and lets you pass!';
+      } else if (toolId === 'snow_crystal' && (panelNum === 7 || panelNum === 8)) {
+        if (panelNum === 7) {
+          markYokaiCompleted('yukionna');
+          state.spiritAffinity += 3;
+          outcomeText = 'You release the Frost Tear into the gale—Yuki-onna smiles and parts the blizzard before you!';
+        } else {
+          state.spiritAffinity += 3;
+          const res = finalizeStandardEnding();
+          outcomeText = 'The Frost Tear refracts first light across the torii, guiding your spirit home!';
+          nextPanel = null;
+          ending = res.ending;
+        }
+      } else {
+        markYokaiCompleted(currentEntry.blueprint.yokaiKey);
+        state.spiritAffinity += 2;
+        outcomeText = `You raise the ${tool.name}—spirit light parts the shadows before you!`;
+      }
+
+      currentEntry.chosenIndex = -1;
+      currentEntry.usedToolName = tool.name;
+      currentEntry.outcomeText = outcomeText;
+      currentEntry.ending = ending;
+
+      if (nextPanel && nextPanel <= 8) {
+        const nextBp = getPanelBlueprint(nextPanel);
+        const alreadyDone = nextBp.yokaiKey && state.completedYokai.includes(nextBp.yokaiKey);
+        if (!alreadyDone) {
+          state.history.push({
+            panelNum: nextPanel,
+            blueprint: nextBp,
+            chosenIndex: null,
+            outcomeText: null,
+            ending: null
+          });
+        }
+      }
+
+      persistActiveRun();
+      renderScroll();
+      updateAllUI();
+
+      setTimeout(() => {
+        const idx = state.history.length - 1;
+        const targetId = ending ? `ending-card-${idx}` : `panel-card-${idx}`;
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 450);
+    }
+
+    function triggerToolBurst(tool) {
+      const overlay = document.getElementById('tool-activation-overlay');
+      const content = document.getElementById('tool-activation-content');
+      content.innerHTML = `
+        <div class="tool-burst-anim flex flex-col items-center">
+          <img src="${tool.img}" alt="${tool.name}" class="w-40 h-40 sm:w-52 sm:h-52 object-contain prop-cutout drop-shadow-2xl" />
+          <span class="mt-2 px-5 py-1.5 rounded-full bg-sumiBlack text-washi font-calligraphy text-2xl border border-vermilion">
+            ${tool.name} Awakened
+          </span>
+        </div>
+      `;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }, 1550);
+    }
+
+    /*************************************************************************
+     * 9. ENDING EVALUATOR & INLINE BOOK PAGE TURNER
+     *************************************************************************/
+    function finalizeStandardEnding() {
+      let id = 1;
+      if (state.charms.length >= 3 && state.spiritAffinity >= 4) {
+        id = state.charms.includes('snow_crystal') ? 4 : 3;
+      } else if (state.spiritAffinity <= -2 || state.timeLost >= 3) {
+        id = 2;
+      }
+      unlockEnding(id);
+      return {
+        outcome: 'Sunrise spills across the threshold...',
+        ending: ENDINGS_DB.find(e => e.id === id)
+      };
+    }
+
+    function finalizeSecretEnding(customLine) {
+      unlockEnding(5);
+      return {
+        outcome: 'Your true name echoes through the cedars.',
+        ending: { ...ENDINGS_DB.find(e => e.id === 5), summary: customLine }
+      };
+    }
+
+    function unlockEnding(id) {
+      if (!persistent.unlockedEndings.includes(id)) {
+        persistent.unlockedEndings.push(id);
+        savePersistent(persistent);
+      }
+      endingBookPage = Math.floor((id - 1) / 2);
+      updateAllUI();
+    }
+
+    function turnEndingPage(delta) {
+      const maxPages = Math.ceil(ENDINGS_DB.length / 2);
+      endingBookPage = (endingBookPage + delta + maxPages) % maxPages;
+      renderInlineEndingBook();
+    }
+
+    function discoverClue(clueId) {
+      if (state.clues.includes(clueId)) return;
+      state.clues.push(clueId);
+      const clue = CLUES_DB.find(c => c.id === clueId);
+      showToast(`✦ ${clue.title} (${state.clues.length}/3)`);
+      persistActiveRun();
+
+      const btn = document.getElementById(`sigil-${clueId}`);
+      if (btn) btn.classList.add('clue-discovered');
+
+      if (state.clues.length === 3 && state.history.length > 0) {
+        const last = state.history[state.history.length - 1];
+        if (last.panelNum === 8 && last.chosenIndex === null) {
+          last.blueprint = getPanelBlueprint(8);
+          renderScroll();
+        }
+      }
+      updateAllUI();
+    }
+
+    /*************************************************************************
+     * 10. RENDER SCROLL, TOOLS SATCHEL & INLINE BOOKS
+     *************************************************************************/
+    function startStory(forceFresh = false) {
+      currentWeatherMode = 'ink';
+      const savedRun = !forceFresh ? loadActiveRun() : null;
+
+      if (savedRun) {
+        state = savedRun;
+      } else {
+        state = {
+          history: [{ panelNum: 1, blueprint: getPanelBlueprint(1), chosenIndex: null, outcomeText: null, ending: null }],
+          completedYokai: [],
+          charms: [],
+          usedTools: [],
+          clues: [],
+          journal: {},
+          spiritAffinity: 0,
+          timeLost: 0
+        };
+        persistActiveRun();
+      }
+
+      renderScroll();
+      updateAllUI();
+    }
+
+    function resetPlaythrough() {
+      startStory(true);
+      scrollToTop();
+      showToast('↻ New journey started');
+    }
+
+    function handleChoice(historyIdx, choiceIdx) {
+      const entry = state.history[historyIdx];
+      if (!entry || entry.chosenIndex !== null) return;
+
+      const yokaiKey = entry.blueprint.yokaiKey;
+      if (yokaiKey && state.completedYokai.includes(yokaiKey)) return;
+
+      const result = entry.blueprint.choices[choiceIdx].action();
+      entry.chosenIndex = choiceIdx;
+      entry.outcomeText = result.outcome;
+      entry.ending = result.ending || null;
+
+      if (result.nextPanel) {
+        const nextBp = getPanelBlueprint(result.nextPanel);
+        const alreadyDone = nextBp.yokaiKey && state.completedYokai.includes(nextBp.yokaiKey);
+
+        if (!alreadyDone) {
+          state.history.push({
+            panelNum: result.nextPanel,
+            blueprint: nextBp,
+            chosenIndex: null,
+            outcomeText: null,
+            ending: null
+          });
+        }
+      }
+
+      persistActiveRun();
+      renderScroll();
+      updateAllUI();
+
+      setTimeout(() => {
+        const targetId = result.ending ? `ending-card-${historyIdx}` : `panel-card-${state.history.length - 1}`;
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 160);
+    }
+
+    function observeVisibleStages() {
+      document.querySelectorAll('.spirit-stage').forEach(el => {
+        if (el.getAttribute('data-locked-encounter') === 'true') {
+          el.classList.add('in-view');
+          return;
+        }
+        spiritObserver.observe(el);
+      });
+    }
+
+    function renderScroll() {
+      const feed = document.getElementById('scroll-feed');
+      feed.innerHTML = '';
+
+      state.history.forEach((entry, idx) => {
+        const bp = entry.blueprint;
+        const isCurrent = entry.chosenIndex === null;
+        const isClueFound = bp.clueId ? state.clues.includes(bp.clueId) : false;
+        const isEncounterCompleted = Boolean(
+          bp.yokaiKey && (state.completedYokai.includes(bp.yokaiKey) || entry.chosenIndex !== null)
+        );
+
+        const chapter = document.createElement('section');
+        chapter.id = `panel-card-${idx}`;
+        chapter.className = 'scroll-chapter';
+
+        const visualHtml = buildSceneVisual(entry.panelNum, isClueFound);
+
+        let interactionHtml = '';
+        if (isCurrent && !isEncounterCompleted) {
+          const usableToolsHere = state.charms
+            .map(id => TOOLS_DB[id])
+            .filter(t => t && t.usablePanels.includes(entry.panelNum));
+
+          const toolShortcutHtml = usableToolsHere.length
+            ? `
+              <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+                ${usableToolsHere
+                  .map(
+                    t => `
+                    <button
+                      onclick="useToolFromSatchel('${t.id}')"
+                      class="px-4 py-2 rounded-full bg-vermilion/15 hover:bg-vermilion hover:text-washi text-vermilion border border-vermilion/40 font-brush text-sm flex items-center gap-2 transition cursor-pointer"
+                    >
+                      <img src="${t.img}" alt="" class="w-6 h-6 object-contain prop-cutout" />
+                      <span>Use ${t.name}</span>
+                    </button>
+                  `
+                  )
+                  .join('')}
+              </div>
+            `
+            : '';
+
+          interactionHtml = `
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3 w-full">
+              ${bp.choices
+                .map(
+                  (c, cIdx) => `
+                  <button
+                    onclick="handleChoice(${idx}, ${cIdx})"
+                    class="px-6 py-3 rounded-full border transition-all duration-300 font-brush text-base sm:text-lg tracking-wider cursor-pointer
+                      ${c.isSecretBtn
+                        ? 'bg-vermilion text-washi border-vermilion shadow-[0_8px_24px_rgba(200,62,43,0.35)] hover:scale-105'
+                        : 'bg-washi/85 hover:bg-sumiBlack hover:text-washi border-sumiBlack/30 text-sumiBlack'}"
+                  >
+                    ${c.label}
+                  </button>
+                `
+                )
+                .join('')}
+            </div>
+            ${toolShortcutHtml}
+          `;
+        } else if (entry.chosenIndex !== null) {
+          const actionLabel =
+            entry.chosenIndex === -1
+              ? `Used ${entry.usedToolName}`
+              : bp.choices[entry.chosenIndex].label;
+          const passedTag = isEncounterCompleted
+            ? `<span class="ml-2 px-2 py-0.5 rounded-full bg-sumiBlack/10 font-ui text-[10px] tracking-wider uppercase text-sumiBlack/70">Encounter Passed</span>`
+            : '';
+          interactionHtml = `
+            <div class="mt-5 ink-reveal">
+              <div class="inline-flex items-center justify-center font-ui text-xs tracking-widest uppercase text-vermilion font-bold mb-1.5">
+                <span>— ${actionLabel} —</span>
+                ${passedTag}
+              </div>
+              <p class="font-poetic font-bold text-xl sm:text-2xl text-sumiBlack max-w-2xl mx-auto leading-snug">
+                ${entry.outcomeText}
+              </p>
+            </div>
+          `;
+        }
+
+        let endingHtml = '';
+        if (entry.ending) {
+          const end = entry.ending;
+          endingHtml = `
+            <div id="ending-card-${idx}" class="mt-8 p-7 sm:p-9 rounded-3xl bg-sumiBlack text-washi border border-vermilion/50 shadow-2xl w-full max-w-2xl ink-reveal">
+              <div class="font-calligraphy text-4xl text-vermilion mb-2">${end.kanji}</div>
+              <h3 class="font-calligraphy text-3xl sm:text-4xl mb-3">${end.title}</h3>
+              <p class="font-poetic font-semibold text-xl sm:text-2xl text-washi/95 leading-relaxed mb-7">${end.summary}</p>
+              <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="resetPlaythrough()" class="px-6 py-3 rounded-full bg-vermilion text-washi font-brush text-base sm:text-lg tracking-wider hover:opacity-90 transition cursor-pointer">
+                  ↻ Reexplore the Spirit World
+                </button>
+                <a href="#inline-ending-book-section" class="px-6 py-3 rounded-full bg-washi/15 text-washi font-brush text-base sm:text-lg tracking-wider hover:bg-washi/25 transition">
+                  Read in Ending Book ↓
+                </a>
+              </div>
+            </div>
+          `;
+        }
+
+        chapter.innerHTML = `
+          <div class="chapter-sticky-frame ${isEncounterCompleted ? 'is-passed' : ''} flex flex-col items-center text-center">
+            ${visualHtml}
+            <div class="mt-2 px-2 ink-reveal max-w-2xl mx-auto">
+              <h2 class="font-calligraphy text-4xl sm:text-5xl text-sumiBlack tracking-wide mb-3">${bp.title}</h2>
+              <p class="font-poetic font-bold text-2xl sm:text-3xl text-sumiBlack leading-snug mx-auto">
+                ${bp.line}
+              </p>
+              ${interactionHtml}
+            </div>
+            ${endingHtml}
+          </div>
+        `;
+
+        if (isEncounterCompleted) {
+          const stageEl = chapter.querySelector('.spirit-stage');
+          if (stageEl) {
+            stageEl.setAttribute('data-locked-encounter', 'true');
+            stageEl.classList.add('in-view');
+          }
+        }
+
+        feed.appendChild(chapter);
+      });
+
+      observeVisibleStages();
+      updateScrollEffects();
+    }
+
+    function renderSatchel(newlyAcquiredId = null) {
+      const slotsEl = document.getElementById('satchel-slots');
+      const promptEl = document.getElementById('satchel-prompt');
+      const currentEntry = state.history[state.history.length - 1];
+      const activePanel = currentEntry && currentEntry.chosenIndex === null ? currentEntry.panelNum : null;
+
+      const toolFallbackIcons = {
+        fox_bell: '🔔',
+        river_stone: '💠',
+        kimono_sleeve: '👘',
+        snow_crystal: '❄️'
+      };
+
+      const allToolKeys = Object.keys(TOOLS_DB);
+      let anyUsableNow = false;
+
+      slotsEl.innerHTML = allToolKeys
+        .map(id => {
+          const t = TOOLS_DB[id];
+          const owned = state.charms.includes(id);
+          const usableNow = owned && activePanel && t.usablePanels.includes(activePanel);
+          if (usableNow) anyUsableNow = true;
+
+          return `
+            <button
+              onclick="${owned ? `useToolFromSatchel('${id}')` : `showToast('Undiscovered Spirit Tool')`}"
+              class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border flex items-center justify-center transition cursor-pointer
+                ${owned ? 'bg-washiDeep/80 border-sumiBlack/25' : 'bg-sumiBlack/5 border-sumiBlack/10 opacity-40'}
+                ${usableNow ? 'tool-usable-ready' : ''}"
+              title="${owned ? `${t.name}: ${t.desc}` : 'Empty Tool Slot'}"
+            >
+              <img
+                src="${t.img}"
+                alt="${t.name}"
+                class="w-10 h-10 sm:w-11 sm:h-11 object-contain prop-cutout ${owned ? '' : 'grayscale'} ${newlyAcquiredId === id ? 'tool-pop-in' : ''}"
+                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+              />
+              <span class="hidden text-2xl ${owned ? '' : 'grayscale'}">${toolFallbackIcons[id] || '✦'}</span>
+              ${usableNow ? `<span class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-vermilion text-washi font-ui text-[9px] font-bold">USE</span>` : ''}
+            </button>
+          `;
+        })
+        .join('');
+
+      if (promptEl) {
+        promptEl.textContent = anyUsableNow
+          ? 'A glowing relic can be used on this spirit!'
+          : state.charms.length > 0
+            ? 'Click a glowing relic during an encounter to awaken it.'
+            : 'Collect spirit tools from the yokai.';
+      }
+    }
+
+    function renderInlineJournal() {
+      const journalContainer = document.getElementById('inline-journal-entries');
+      const clueContainer = document.getElementById('inline-clue-entries');
+      const relicContainer = document.getElementById('inline-relic-entries');
+
+      journalContainer.innerHTML = Object.keys(YOKAI_DB)
+        .map(k => {
+          const y = YOKAI_DB[k];
+          const met = Boolean(state.journal[k]);
+          return `
+            <div class="flex items-center gap-3.5 p-3 rounded-2xl border ${met ? 'border-sumiBlack/20 bg-washi/70' : 'border-sumiBlack/10 opacity-50'}">
+              <div class="w-14 h-14 rounded-xl bg-washi flex items-center justify-center shrink-0 overflow-hidden border border-sumiBlack/10">
+                ${
+                  met
+                    ? `<img src="${y.img}" alt="${y.name}" class="w-12 h-12 object-contain prop-cutout" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" /><span class="hidden font-calligraphy text-2xl text-vermilion">${y.kanji}</span>`
+                    : `<span class="font-calligraphy text-2xl text-sumiBlack/35">？</span>`
+                }
+              </div>
+              <div class="text-left">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-calligraphy text-xl text-sumiBlack">${met ? y.name : 'Unseen Spirit'}</h3>
+                  <span class="font-brush text-xs text-vermilion">${met ? y.kanji : ''}</span>
+                </div>
+                <p class="font-poetic text-sm sm:text-base text-sumiBlack/85 leading-snug">
+                  ${met ? y.note : 'Scroll further into the mist to record this spirit.'}
+                </p>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      document.getElementById('inline-clue-tally').textContent = `${state.clues.length} / 3`;
+      clueContainer.innerHTML = CLUES_DB.map(c => {
+        const found = state.clues.includes(c.id);
+        return `
+          <div class="p-3 rounded-2xl border ${found ? 'border-vermilion/40 bg-vermilion/5' : 'border-sumiBlack/10 opacity-55'} text-left">
+            <div class="font-brush text-sm ${found ? 'text-vermilion' : 'text-sumiBlack/60'}">
+              ${found ? `✦ ${c.title}` : '✧ Sealed Memory'}
+            </div>
+            <p class="font-poetic text-sm sm:text-base text-sumiBlack/85 mt-0.5">
+              ${found ? c.text : 'Touch glowing sigils hidden beside the yokai.'}
+            </p>
+          </div>
+        `;
+      }).join('');
+
+      const toolFallbackIcons = {
+        fox_bell: '🔔',
+        river_stone: '💠',
+        kimono_sleeve: '👘',
+        snow_crystal: '❄️'
+      };
+
+      relicContainer.innerHTML = Object.keys(TOOLS_DB)
+        .map(id => {
+          const t = TOOLS_DB[id];
+          const owned = state.charms.includes(id);
+          return `
+            <div class="flex items-center gap-2 p-2 rounded-xl border ${owned ? 'border-sumiBlack/20 bg-washi/75' : 'border-sumiBlack/10 opacity-45'}">
+              <img src="${t.img}" alt="${t.name}" class="w-9 h-9 object-contain prop-cutout ${owned ? '' : 'grayscale'}" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+              <span class="hidden text-xl ${owned ? '' : 'grayscale'}">${toolFallbackIcons[id] || '✦'}</span>
+              <span class="font-brush text-xs text-sumiBlack">${owned ? t.name : '???'}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderInlineEndingBook() {
+      const spread = document.getElementById('ending-book-spread');
+      const indicator = document.getElementById('ending-page-indicator');
+      const maxPages = Math.ceil(ENDINGS_DB.length / 2);
+      const startIdx = endingBookPage * 2;
+      const pair = [ENDINGS_DB[startIdx], ENDINGS_DB[startIdx + 1]];
+
+      indicator.textContent = `Page ${endingBookPage + 1} / ${maxPages}`;
+
+      spread.innerHTML = pair
+        .map(end => {
+          if (!end) {
+            return `
+              <div class="flex flex-col items-center justify-center text-center p-3 md:px-4 opacity-75">
+                <span class="font-calligraphy text-3xl text-vermilion mb-2">霊縁</span>
+                <p class="font-poetic font-semibold text-sm lg:text-base text-sumiBlack/85 leading-snug">
+                  Every choice leaves ink upon the mountain wind.
+                </p>
+              </div>
+            `;
+          }
+          const unlocked = persistent.unlockedEndings.includes(end.id);
+          return `
+            <div class="flex flex-col justify-between h-full p-2 md:px-3 md:py-1 text-left overflow-hidden">
+              <div>
+                <div class="flex items-center justify-between border-b border-sumiBlack/20 pb-1 mb-1.5">
+                  <span class="font-calligraphy text-2xl lg:text-3xl ${unlocked ? 'text-vermilion' : 'text-sumiBlack/30'}">
+                    ${unlocked ? end.kanji : '封'}
+                  </span>
+                  <span class="font-ui text-[9px] uppercase tracking-widest ${unlocked ? 'text-vermilion font-bold' : 'text-sumiBlack/45'}">
+                    ${unlocked ? 'Inscribed' : end.isSecret ? 'Secret' : 'Sealed'}
+                  </span>
+                </div>
+                <h3 class="font-calligraphy text-xl lg:text-2xl text-sumiBlack mb-1 leading-tight">
+                  ${unlocked ? end.title : '???'}
+                </h3>
+                <p class="font-poetic font-semibold text-xs sm:text-sm lg:text-[15px] text-sumiBlack/90 leading-snug">
+                  ${unlocked ? end.summary : end.isSecret ? 'Awaken all 3 spirit sigils before reaching the Final Gate.' : 'Cross the Final Gate under a different fate to inscribe this page.'}
+                </p>
+              </div>
+              <div class="mt-2 pt-1 border-t border-sumiBlack/10 flex justify-end">
+                <span class="font-calligraphy text-xs text-vermilion/80">第${end.id}章</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateAllUI(newlyAcquiredToolId = null) {
+      document.getElementById('hud-clues').textContent = `✦ ${state.clues.length}/3`;
+      document.getElementById('hud-journal-count').textContent = `${Object.keys(state.journal).length}/5`;
+      document.getElementById('hud-endings-count').textContent = `${persistent.unlockedEndings.length}/5`;
+
+      renderSatchel(newlyAcquiredToolId);
+      renderInlineJournal();
+      renderInlineEndingBook();
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-full bg-sumiBlack text-washi border border-vermilion/60 shadow-xl font-brush text-sm tracking-wider text-center ink-reveal';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.4s ease';
+        setTimeout(() => el.remove(), 400);
+      }, 2800);
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initInkCanvas();
+      initObservers();
+      startStory(false);
+      runHeroBrushGlide();
+    });
+  </script>
 </body>
 </html>
