@@ -1,0 +1,2998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>When Spirits Find You — 3D Shrine &amp; Yōkai Storyboard</title>
+
+  <!-- Google Fonts: Potta One (Calligraphy Title), Shippori Mincho & EB Garamond (Narrative), Inter (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@500;600;700;800&family=Potta+One&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js (r128) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-void: #070811;
+      --torii-vermilion: #c83e2b;
+      --lantern-amber: #e6a145;
+      --wisp-cyan: #7ce8d8;
+      --moon-parchment: #f4efe6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--moon-parchment);
+      font-family: 'EB Garamond', 'Shippori Mincho', Georgia, serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: pointer;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Atmospheric vignette */
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(8, 9, 18, 0) 40%, rgba(4, 5, 11, 0.8) 100%),
+        linear-gradient(to top, rgba(5, 6, 12, 0.9) 0%, rgba(5, 6, 12, 0) 28%);
+    }
+
+    /* Potta One Calligraphy Title Font */
+    .calligraphy-title {
+      font-family: 'Potta One', cursive;
+      text-shadow:
+        0 5px 0 #1f0807,
+        0 0 28px rgba(200, 62, 43, 0.72),
+        0 0 54px rgba(124, 232, 216, 0.28);
+      letter-spacing: 0.03em;
+    }
+
+    /* Clean, High-Legibility UI & Choice Typography (Zero Pixel/Monospace Strain) */
+    .ui-clean {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .narrative-font {
+      font-family: 'EB Garamond', 'Shippori Mincho', Georgia, serif;
+      text-wrap: balance;
+    }
+
+    /* Strict Anti-Widow Rule */
+    .no-widow {
+      text-wrap: balance;
+      word-break: keep-all;
+    }
+
+    .jp-seal {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      border: 1.5px solid rgba(200, 62, 43, 0.85);
+      background: rgba(18, 8, 10, 0.82);
+      box-shadow: 0 0 18px rgba(200, 62, 43, 0.4);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 18px rgba(230, 161, 69, 0.45), inset 0 0 12px rgba(230, 161, 69, 0.22);
+        border-color: rgba(230, 161, 69, 0.95);
+      }
+      50% {
+        box-shadow: 0 0 32px rgba(124, 232, 216, 0.65), inset 0 0 16px rgba(124, 232, 216, 0.35);
+        border-color: rgba(124, 232, 216, 1);
+      }
+    }
+
+    @keyframes blizzardShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-3px, 2px) rotate(-0.35deg); }
+      40% { transform: translate(3px, -2px) rotate(0.35deg); }
+      60% { transform: translate(-2px, -1px) rotate(-0.2deg); }
+      80% { transform: translate(2px, 2px) rotate(0.25deg); }
+    }
+
+    .blizzard-shake {
+      animation: blizzardShake 0.4s infinite;
+    }
+
+    .animate-float {
+      animation: floatSlow 3.8s ease-in-out infinite;
+    }
+
+    .cta-shrine-btn {
+      animation: pulseGlow 3s ease-in-out infinite;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease;
+    }
+
+    .cta-shrine-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      background-color: rgba(200, 62, 43, 0.45);
+    }
+
+    /* Emakimono Visual Novel Scroll Frame */
+    .vn-scroll-box {
+      position: relative;
+      background: linear-gradient(180deg, rgba(13, 16, 28, 0.9) 0%, rgba(7, 9, 17, 0.96) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 2px solid rgba(212, 175, 55, 0.65);
+      border-bottom: 2px solid rgba(212, 175, 55, 0.65);
+      border-left: 1px solid rgba(244, 239, 230, 0.22);
+      border-right: 1px solid rgba(244, 239, 230, 0.22);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.88), inset 0 0 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .vn-roller {
+      position: absolute;
+      top: -8px;
+      bottom: -8px;
+      width: 12px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #16110e 0%, #4c3626 50%, #1c1511 100%);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      pointer-events: none;
+    }
+    .vn-roller::before,
+    .vn-roller::after {
+      content: '';
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #6e1d13 0%, #c83e2b 50%, #5c160e 100%);
+      border: 1px solid rgba(244, 239, 230, 0.35);
+    }
+    .vn-roller::before { top: -3px; }
+    .vn-roller::after { bottom: -3px; }
+    .vn-roller-left { left: -6px; }
+    .vn-roller-right { right: -6px; }
+
+    /* Bigger, Unmistakable Left-Side Bamboo Timeline Drawer (Slides in ONLY during Spirit Encounters) */
+    #bamboo-timeline-drawer {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+    #bamboo-timeline-drawer.timeline-hidden {
+      transform: translateX(-115%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #bamboo-timeline-drawer.timeline-visible {
+      transform: translateX(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bamboo-stalk-thick {
+      width: 16px;
+      background: linear-gradient(90deg, #1b3826 0%, #4e8c63 45%, #162e1f 100%);
+      box-shadow: 0 0 18px rgba(124, 232, 216, 0.4), inset 0 0 4px rgba(0, 0, 0, 0.6);
+    }
+    .bamboo-joint-ring {
+      height: 7px;
+      margin-left: -4px;
+      margin-right: -4px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #102418, #78c492, #102418);
+      border: 1px solid rgba(124, 232, 216, 0.45);
+    }
+
+    /* Portal Flash */
+    #portal-mist-flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(124, 232, 216, 0.55), rgba(14, 18, 34, 0.92) 75%);
+      transition: opacity 0.5s ease;
+    }
+
+    #torii-reticle, #prop-reticle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 6;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(10, 12, 22, 0.6); }
+    ::-webkit-scrollbar-thumb { background: rgba(230, 161, 69, 0.55); border-radius: 9999px; }
+  </style>
+</head>
+<body>
+
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-container" aria-label="Interactive 3D Yōkai Shrine Entrance"></div>
+
+  <!-- Atmospheric Vignette -->
+  <div class="vignette-overlay"></div>
+
+  <!-- Mist / Scene Transition Layer -->
+  <div id="portal-mist-flash"></div>
+
+  <!-- Hover Reticle over Torii Gate -->
+  <div id="torii-reticle" class="hidden md:flex flex-col items-center gap-1.5">
+    <div class="w-10 h-10 rounded-full border border-[#7ce8d8]/80 flex items-center justify-center shadow-[0_0_15px_rgba(124,232,216,0.6)]">
+      <div class="w-2 h-2 rounded-full bg-[#e6a145]"></div>
+    </div>
+    <span class="ui-clean no-widow text-xs font-semibold tracking-wide px-2.5 py-1 rounded-full bg-[#080912]/90 text-[#7ce8d8] border border-[#7ce8d8]/45 whitespace-nowrap">
+      Pass Beneath Torii
+    </span>
+  </div>
+
+  <!-- Subtle In-World Inspection Hover Reticle (Does NOT spoil item name!) -->
+  <div id="prop-reticle" class="hidden md:flex flex-col items-center gap-1">
+    <div class="w-9 h-9 rounded-full border-2 border-[#e6a145] bg-[#0a0e1d]/70 flex items-center justify-center shadow-[0_0_18px_rgba(230,161,69,0.75)]">
+      <span class="text-xs text-[#ffe29a]">✦</span>
+    </div>
+    <span class="ui-clean no-widow text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#080912]/92 text-[#ffe29a] border border-[#e6a145]/60 whitespace-nowrap">
+      Examine Object
+    </span>
+  </div>
+
+  <!-- Top Controls & Storyboard HUD -->
+  <header id="top-hud" class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between px-3 py-2.5 sm:px-6 sm:py-3.5 pointer-events-none transition-opacity duration-500">
+    <!-- Left Japanese Seal & Location Tag -->
+    <div class="flex items-center gap-3 pointer-events-auto">
+      <div class="jp-seal px-1.5 py-2 rounded text-[#f4efe6] text-xs sm:text-sm font-bold tracking-widest">
+        神隠しの森
+      </div>
+      <div class="hidden md:flex flex-col">
+        <span class="ui-clean no-widow text-xs font-bold uppercase tracking-widest text-[#e6a145]">Yōkai Folklore Storyboard</span>
+        <span id="hud-scene-subtitle" class="no-widow text-sm font-bold text-[#f4efe6]/95">Use Arrow Keys / WASD to roam • Click shrine to enter</span>
+      </div>
+    </div>
+
+    <!-- Right Prominent Utility Controls -->
+    <div class="flex flex-wrap items-center justify-end gap-2 pointer-events-auto">
+      <!-- Audio Toggle -->
+      <button id="btn-audio-toggle" type="button"
+        class="ui-clean text-xs font-semibold px-3 py-2 rounded-xl bg-[#10152b]/92 hover:bg-[#c83e2b] text-[#e6a145] hover:text-[#f4efe6] border border-[#e6a145]/60 shadow-lg transition flex items-center gap-1.5 cursor-pointer"
+        title="Toggle BGM & Environmental SFX">
+        <span id="audio-icon">🔊</span>
+        <span class="hidden sm:inline" id="audio-label">Audio On</span>
+      </button>
+
+      <!-- Stamped Yokai Journal Button -->
+      <button id="btn-open-journal" type="button"
+        class="ui-clean text-xs font-bold px-3.5 py-2 rounded-xl bg-[#c83e2b] hover:bg-[#e04833] text-[#f4efe6] border border-[#e6a145]/80 shadow-[0_0_16px_rgba(200,62,43,0.5)] transition flex items-center gap-1.5 cursor-pointer"
+        title="Open Yōkai Journal & Ending Stamps">
+        <span>📖</span>
+        <span>Journal (<span id="hud-stamps-count">0</span>/4)</span>
+      </button>
+
+      <!-- Free Orbit Toggle -->
+      <button id="btn-free-look" type="button"
+        class="ui-clean text-xs font-semibold px-3 py-2 rounded-xl bg-[#10152b]/92 hover:bg-[#1e274d] text-[#f4efe6] border border-[#7ce8d8]/50 shadow-lg transition flex items-center gap-1.5 cursor-pointer"
+        title="Drag mouse to orbit 3D camera">
+        <span id="freelook-dot" class="w-2 h-2 rounded-full bg-[#f4efe6]/40"></span>
+        <span class="hidden sm:inline">Orbit 3D</span>
+      </button>
+
+      <!-- Hide UI -->
+      <button id="btn-toggle-hud" type="button"
+        class="ui-clean text-xs font-semibold px-3 py-2 rounded-xl bg-[#10152b]/92 hover:bg-[#1e274d] text-[#f4efe6]/90 border border-[#f4efe6]/30 shadow-lg transition cursor-pointer">
+        Hide UI
+      </button>
+    </div>
+  </header>
+
+  <!-- Bigger, Obvious Left-Side Bamboo Timeline Drawer (Slides in ONLY during active Spirit Encounters!) -->
+  <aside id="bamboo-timeline-drawer" class="timeline-hidden fixed left-3 sm:left-5 top-20 z-20 w-72 sm:w-80 rounded-2xl bg-[#090e1c]/95 border-2 border-[#7ce8d8]/65 backdrop-blur-md p-4 shadow-[0_12px_40px_rgba(0,0,0,0.92)]">
+    <div class="flex items-center justify-between border-b border-[#7ce8d8]/30 pb-2.5 mb-3">
+      <span class="ui-clean no-widow text-xs font-bold uppercase tracking-wider text-[#7ce8d8]">🎋 Spirit Era Chronicle</span>
+      <span id="timeline-era-badge" class="ui-clean text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#c83e2b] text-[#f4efe6]">Muromachi–Edo</span>
+    </div>
+
+    <div class="relative pl-7">
+      <!-- Thick Segmented Bamboo Stalk with Joints & Leaves -->
+      <div class="bamboo-stalk-thick absolute left-1 top-0 bottom-0 rounded-full flex flex-col justify-between py-3">
+        <div class="bamboo-joint-ring"></div>
+        <div class="bamboo-joint-ring"></div>
+        <div class="bamboo-joint-ring"></div>
+      </div>
+      <!-- Bamboo Leaf Accent -->
+      <svg class="absolute left-4 top-2 w-6 h-6 text-[#5c9e73] pointer-events-none" viewBox="0 0 32 32" fill="currentColor">
+        <path d="M2 24 C10 14, 20 8, 30 6 C24 16, 16 22, 2 24 Z" />
+        <path d="M4 26 C12 22, 20 20, 28 22 C20 26, 12 27, 4 26 Z" opacity="0.8" />
+      </svg>
+
+      <div class="flex items-center gap-2.5 mb-1.5">
+        <span id="timeline-spirit-kanji" class="text-2xl font-bold text-[#e6a145]">河童</span>
+        <h3 id="timeline-spirit-name" class="calligraphy-title no-widow text-xl text-[#f4efe6]">Kappa</h3>
+      </div>
+      <p id="timeline-spirit-desc" class="narrative-font no-widow font-bold text-sm sm:text-base text-[#f4efe6] leading-snug">
+        Water suijin river sprites recorded in regional fudoki folklore; known for strict etiquette and fondness for cucumbers.
+      </p>
+    </div>
+  </aside>
+
+  <!-- Phase 1: Main Entrance Title & Visible How-to-Play Instructions -->
+  <main id="entrance-overlay" class="fixed inset-0 z-10 flex flex-col items-center justify-between py-14 sm:py-16 px-4 pointer-events-none transition-all duration-700">
+    <!-- Top Title Header: Potta One Calligraphy, 2 balanced lines, zero widows -->
+    <div class="text-center mt-6 sm:mt-4 max-w-3xl animate-float">
+      <h1 class="calligraphy-title no-widow text-3xl sm:text-5xl md:text-6xl lg:text-[64px] leading-[1.18] text-[#f4efe6] px-2">
+        <span class="block">When Spirits</span>
+        <span class="block text-[#f7e7ce]">Find You</span>
+      </h1>
+
+      <p class="narrative-font no-widow font-bold mt-3 text-base sm:text-xl text-[#f4efe6] max-w-xl mx-auto leading-snug drop-shadow-[0_3px_12px_rgba(0,0,0,0.95)]">
+        Cross the starlit gate, search each setting for five hidden relics, and harmonize with five mountain yōkai before sunrise.
+      </p>
+
+      <!-- Always-Visible How-To-Play Card on Main Screen -->
+      <div class="mt-4 max-w-2xl mx-auto px-4 py-3 rounded-2xl bg-[#090d1c]/92 border-2 border-[#e6a145]/60 backdrop-blur-md shadow-2xl">
+        <div class="ui-clean no-widow text-xs font-bold uppercase tracking-wider text-[#e6a145] mb-2">
+          ✦ How To Explore &amp; Play ✦
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
+          <div class="px-3 py-2 rounded-xl bg-[#121833]/90 border border-[#7ce8d8]/35">
+            <div class="ui-clean text-xs font-bold text-[#7ce8d8] mb-0.5">1. Walk &amp; Search</div>
+            <div class="narrative-font no-widow font-bold text-sm text-[#f4efe6] leading-snug">Use ▲▼◀▶ / WASD or D-Pad to roam each 3D setting freely.</div>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-[#121833]/90 border border-[#e6a145]/35">
+            <div class="ui-clean text-xs font-bold text-[#e6a145] mb-0.5">2. Discover Relics</div>
+            <div class="narrative-font no-widow font-bold text-sm text-[#f4efe6] leading-snug">Walk near or click physical objects tucked into the scenery.</div>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-[#121833]/90 border border-[#c83e2b]/45">
+            <div class="ui-clean text-xs font-bold text-[#ff8b7b] mb-0.5">3. Question &amp; Gift</div>
+            <div class="narrative-font no-widow font-bold text-sm text-[#f4efe6] leading-snug">Ask the spirits questions and gift matching tools for 4 endings.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Interactive Prompt -->
+    <div class="flex flex-col items-center gap-2.5 mb-2 sm:mb-4 pointer-events-auto">
+      <button id="btn-step-inside" type="button"
+        class="cta-shrine-btn ui-clean font-bold text-sm sm:text-base px-8 py-4 rounded-2xl bg-[#c83e2b] text-[#f4efe6] border-2 border-[#e6a145] shadow-[0_0_28px_rgba(200,62,43,0.75)] cursor-pointer flex items-center gap-3 tracking-wide">
+        <span class="text-[#ffe29a]">▶</span>
+        <span>Step Through the Gate</span>
+      </button>
+      <span class="ui-clean no-widow text-xs font-semibold text-[#7ce8d8] tracking-wide">
+        Or click anywhere along the stone steps
+      </span>
+    </div>
+  </main>
+
+  <!-- Phase 2: Inside the Spirit Realm (Transition Card) -->
+  <section id="inside-overlay" class="fixed inset-0 z-10 hidden flex-col items-center justify-center px-4 text-center pointer-events-none opacity-0 transition-opacity duration-500">
+    <div class="max-w-xl w-full p-6 sm:p-8 rounded-2xl bg-[#080a16]/94 border-2 border-[#7ce8d8]/60 backdrop-blur-md shadow-[0_0_50px_rgba(124,232,216,0.28)] pointer-events-auto">
+      <div class="ui-clean no-widow text-xs font-bold uppercase tracking-widest text-[#7ce8d8] mb-2">
+        Boundary Crossed • 神域
+      </div>
+      <h2 class="calligraphy-title no-widow text-2xl sm:text-3xl text-[#f4efe6] leading-relaxed mb-3">
+        The Forest Remembers Your Name
+      </h2>
+      <p class="narrative-font no-widow font-bold text-base sm:text-lg text-[#f4efe6]/95 leading-relaxed mb-5">
+        Five places lie ahead: Reedy Riverbend, Snowbound Ridge, Tea Pavilion, Foggy Wall Trail, and the Bell-Ring Shrine. Walk each clearing to uncover hidden relics before meeting the spirits!
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="btn-begin-story" type="button"
+          class="w-full sm:w-auto ui-clean font-bold text-sm px-7 py-4 rounded-xl bg-[#c83e2b] hover:bg-[#e04833] text-[#f4efe6] border-2 border-[#e6a145] shadow-[0_0_25px_rgba(200,62,43,0.65)] transition cursor-pointer">
+          ▶ Begin Journey (Scene 1)
+        </button>
+
+        <button id="btn-replay-walk" type="button"
+          class="w-full sm:w-auto ui-clean font-semibold text-sm px-5 py-3.5 rounded-xl bg-[#101428] hover:bg-[#1a2140] text-[#7ce8d8] border border-[#7ce8d8]/50 transition cursor-pointer">
+          ↺ Return to Main Gate
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phase 3: Full-Fledged Visual Novel & Exploration Layer -->
+  <section id="vn-gameplay-layer" class="fixed inset-0 z-10 hidden flex-col justify-between pt-16 pb-20 px-3 sm:px-6 pointer-events-none">
+    <!-- Top Scene Location Bar & Collapse Toggle -->
+    <div class="w-full max-w-4xl mx-auto flex flex-col items-center gap-2 pointer-events-auto">
+      <div class="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-full bg-[#090d1c]/92 border-2 border-[#e6a145]/60 backdrop-blur-md shadow-xl">
+        <span id="vn-scenery-icon" class="text-sm">🌊</span>
+        <span id="vn-scenery-label" class="ui-clean no-widow text-xs font-bold uppercase tracking-wider text-[#e6a145]">
+          Reedy Riverbend
+        </span>
+        <span class="text-[#f4efe6]/30">|</span>
+        <span id="vn-chapter-progress" class="ui-clean text-xs font-semibold text-[#7ce8d8]">
+          Scene 1 / 5
+        </span>
+        <span class="text-[#f4efe6]/30">|</span>
+        <button id="btn-toggle-dialogue-collapse" type="button"
+          class="ui-clean text-xs font-semibold px-3 py-1 rounded-full bg-[#c83e2b] hover:bg-[#e04833] text-[#f4efe6] transition cursor-pointer">
+          ▾ Hide Scroll to Roam
+        </button>
+      </div>
+    </div>
+
+    <!-- Subtle Scenery Inspection Pill (No Spoiled Item Callout!) -->
+    <div class="my-auto flex flex-col items-center justify-end pb-2 pointer-events-auto">
+      <button id="btn-scenery-action" type="button"
+        class="hidden px-4 py-2 rounded-full bg-[#0b1022]/90 hover:bg-[#c83e2b] text-[#7ce8d8] hover:text-[#f4efe6] border border-[#7ce8d8]/60 ui-clean text-xs font-semibold tracking-wide shadow-xl backdrop-blur-md transition cursor-pointer">
+        ✦ Observe Surroundings
+      </button>
+    </div>
+
+    <!-- Bottom Emakimono Visual Novel Dialogue Box (Short, Snappy VN Pacing, Clean Typography) -->
+    <div id="vn-dialogue-wrapper" class="w-full max-w-3xl mx-auto pointer-events-auto transition-all duration-300">
+      <div class="vn-scroll-box px-5 sm:px-8 py-4 sm:py-5 rounded-2xl">
+        <span class="vn-roller vn-roller-left" aria-hidden="true"></span>
+        <span class="vn-roller vn-roller-right" aria-hidden="true"></span>
+
+        <!-- Speaker Header -->
+        <div class="flex items-center justify-between border-b border-[#f4efe6]/15 pb-2 mb-2.5">
+          <div class="flex items-center gap-2.5">
+            <span id="vn-speaker-kanji"
+              class="px-2.5 py-0.5 rounded-lg font-bold text-sm sm:text-base text-[#f4efe6] border border-[#c83e2b] bg-[#0b0d13]/85">
+              河童
+            </span>
+            <h3 id="vn-speaker-name" class="calligraphy-title no-widow text-lg sm:text-2xl text-[#f4efe6]">
+              Kappa
+            </h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="vn-affinity-badge" class="ui-clean text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#7ce8d8]/15 text-[#7ce8d8] border border-[#7ce8d8]/35">
+              Bond: 0 • Friction: 0
+            </span>
+            <span id="vn-beat-counter" class="ui-clean text-xs font-bold text-[#e6a145]">
+              1 / 2
+            </span>
+          </div>
+        </div>
+
+        <!-- Dialogue Text (Short, Snappy, Bolded, Zero Widows) -->
+        <p id="vn-dialogue-text"
+          class="narrative-font no-widow font-bold text-lg sm:text-xl text-[#f4efe6] leading-snug min-h-[2.8rem] cursor-pointer">
+          “Wet stones, mortal. Pay respect—or stay on the bank.”
+        </p>
+
+        <!-- Questioning Sub-Panel (Appears when player clicks "Ask a Question") -->
+        <div id="vn-question-panel" class="hidden mt-3 p-3.5 rounded-xl bg-[#11172e]/95 border border-[#7ce8d8]/45">
+          <div class="flex items-center justify-between mb-2">
+            <span class="ui-clean text-xs font-bold uppercase tracking-wider text-[#7ce8d8]">Ask the Spirit</span>
+            <button type="button" id="btn-close-questions" class="ui-clean text-xs font-semibold text-[#f4efe6]/75 hover:text-[#e6a145] cursor-pointer">
+              ◂ Back to Choices
+            </button>
+          </div>
+          <div id="vn-question-buttons" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- Outcome Feedback Banner -->
+        <div id="vn-outcome-box" class="hidden mt-2.5 px-3.5 py-2.5 rounded-xl bg-[#c83e2b]/25 border border-[#c83e2b]/70">
+          <p id="vn-outcome-text" class="narrative-font no-widow font-bold text-base text-[#f7e7ce]"></p>
+        </div>
+
+        <!-- Prominent Action, Question & Gift Choices (Clean Legible Sans-Serif) -->
+        <div id="vn-actions-area" class="mt-3.5 flex flex-wrap items-center justify-center gap-2.5"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Centered Ending Screen Presentation (Appears prominently in the CENTER when an ending is reached) -->
+  <section id="centered-ending-screen" class="fixed inset-0 z-30 hidden items-center justify-center px-4 bg-[#050711]/72 backdrop-blur-md">
+    <div class="vn-scroll-box max-w-2xl w-full p-6 sm:p-9 rounded-2xl text-center">
+      <span class="vn-roller vn-roller-left" aria-hidden="true"></span>
+      <span class="vn-roller vn-roller-right" aria-hidden="true"></span>
+
+      <div id="ending-center-badge" class="ui-clean no-widow inline-block text-xs font-bold uppercase tracking-widest px-3.5 py-1 rounded-full bg-[#c83e2b] text-[#f4efe6] mb-3">
+        Happy Ending
+      </div>
+
+      <div id="ending-center-kanji" class="text-3xl sm:text-4xl font-bold text-[#e6a145] mb-1">夜明け帰還</div>
+
+      <h2 id="ending-center-title" class="calligraphy-title no-widow text-2xl sm:text-4xl text-[#f4efe6] leading-snug mb-3">
+        Happy Ending: Dawn Beyond the Torii
+      </h2>
+
+      <p id="ending-center-beat" class="narrative-font no-widow font-bold text-lg sm:text-xl text-[#f4efe6] leading-relaxed mb-4">
+        Kitsune: “The mountain remembers your courtesy.” Mist parts to a clear sunrise beyond the shrine.
+      </p>
+
+      <div class="px-4 py-3 rounded-xl bg-[#10152b]/90 border border-[#e6a145]/50 mb-6">
+        <p id="ending-center-stamp-notice" class="ui-clean no-widow text-xs sm:text-sm font-semibold text-[#ffe29a]">
+          Stamp II — First Light (Morning Gold) permanently stamped in your Yōkai Journal!
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button type="button" id="btn-center-ending-home"
+          class="w-full sm:w-auto ui-clean font-bold text-sm px-6 py-3.5 rounded-xl bg-[#c83e2b] hover:bg-[#e04833] text-[#f4efe6] border-2 border-[#e6a145] shadow-[0_0_24px_rgba(200,62,43,0.75)] cursor-pointer transition">
+          ⛩️ Return to Main Gate
+        </button>
+        <button type="button" id="btn-center-ending-journal"
+          class="w-full sm:w-auto ui-clean font-bold text-sm px-6 py-3.5 rounded-xl bg-[#e6a145] hover:opacity-90 text-[#141418] cursor-pointer transition">
+          📖 View Journal Stamps (<span id="ending-center-stamps-count">1</span>/4)
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- On-Screen Directional Movement Pad (Always visible when exploring) -->
+  <div id="movement-dpad" class="fixed bottom-16 right-3 sm:bottom-4 sm:right-4 z-20 flex flex-col items-center gap-1 bg-[#0a0d1a]/90 p-2 rounded-2xl border-2 border-[#7ce8d8]/45 backdrop-blur-md shadow-xl">
+    <button type="button" data-dir="up" class="dpad-btn w-9 h-8 rounded-lg bg-[#141a33] hover:bg-[#c83e2b] active:bg-[#c83e2b] text-[#f4efe6] ui-clean font-bold text-xs flex items-center justify-center cursor-pointer" title="Move Forward (Up Arrow / W)">▲</button>
+    <div class="flex items-center gap-1">
+      <button type="button" data-dir="left" class="dpad-btn w-9 h-8 rounded-lg bg-[#141a33] hover:bg-[#c83e2b] active:bg-[#c83e2b] text-[#f4efe6] ui-clean font-bold text-xs flex items-center justify-center cursor-pointer" title="Move Left (Left Arrow / A)">◀</button>
+      <button type="button" data-dir="down" class="dpad-btn w-9 h-8 rounded-lg bg-[#141a33] hover:bg-[#c83e2b] active:bg-[#c83e2b] text-[#f4efe6] ui-clean font-bold text-xs flex items-center justify-center cursor-pointer" title="Move Backward (Down Arrow / S)">▼</button>
+      <button type="button" data-dir="right" class="dpad-btn w-9 h-8 rounded-lg bg-[#141a33] hover:bg-[#c83e2b] active:bg-[#c83e2b] text-[#f4efe6] ui-clean font-bold text-xs flex items-center justify-center cursor-pointer" title="Move Right (Right Arrow / D)">▶</button>
+    </div>
+  </div>
+
+  <!-- Persistent 5-Slot Secret Tool Inventory Satchel (Clicking opens Centered Inventory & Evidence Inspection Modal) -->
+  <aside id="inventory-satchel" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 hidden items-center gap-2.5 px-4 py-2 rounded-2xl bg-[#0a0d1a]/95 border-2 border-[#e6a145]/65 backdrop-blur-md shadow-2xl">
+    <button type="button" id="btn-open-inventory-modal" class="ui-clean text-xs font-bold uppercase tracking-wider text-[#e6a145] hover:text-[#ffe29a] mr-1 cursor-pointer flex items-center gap-1.5" title="Open Satchel & Inspect Items">
+      <span>🎒 Satchel (<span id="inv-count">0</span>/5)</span>
+    </button>
+    <div id="inventory-slots" class="flex items-center gap-1.5 sm:gap-2"></div>
+  </aside>
+
+  <!-- Subtle Non-Intrusive Toast Notification Container -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2 pointer-events-none px-4 w-full max-w-md"></div>
+
+  <!-- CENTER-SCREEN MODAL: Satchel & Ace Attorney-Style Evidence Inspection -->
+  <div id="inventory-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#05070f]/82 backdrop-blur-md p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-[#10152b] text-[#f4efe6] border-2 border-[#e6a145] shadow-[0_24px_60px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#f4efe6]/15 flex items-center justify-between bg-[#090d1c]">
+        <div>
+          <span class="ui-clean text-xs font-bold uppercase tracking-wider text-[#e6a145]">Traveler's Satchel • Relic Inspection</span>
+          <h2 class="calligraphy-title text-xl sm:text-2xl text-[#f4efe6]">Collected Relics (<span id="modal-inv-count">0</span>/5)</h2>
+        </div>
+        <button type="button" id="btn-close-inventory-modal" class="ui-clean text-xs font-bold px-3.5 py-2 rounded-xl bg-[#c83e2b] hover:bg-[#e04833] text-[#f4efe6] cursor-pointer">
+          Close ✕
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- 5 Selectable Item Slots -->
+        <div id="modal-inventory-grid" class="grid grid-cols-5 gap-2.5 sm:gap-3"></div>
+
+        <!-- Persistent Ace Attorney-Style Evidence Inspection Detail Pane -->
+        <div id="evidence-inspect-pane" class="p-4 sm:p-5 rounded-2xl bg-[#090d1c] border-2 border-[#7ce8d8]/50 flex flex-col sm:flex-row items-center gap-4">
+          <div id="inspect-item-art" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-[#131a36] border border-[#e6a145]/50 p-2 flex items-center justify-center"></div>
+          <div class="flex-1 text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+              <h3 id="inspect-item-name" class="ui-clean text-base sm:text-lg font-bold text-[#ffe29a]">Select a Relic Above</h3>
+              <span id="inspect-item-tag" class="ui-clean text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#7ce8d8]/15 text-[#7ce8d8]">Evidence Record</span>
+            </div>
+            <p id="inspect-item-origin" class="ui-clean text-xs font-semibold text-[#e6a145] mb-1.5"></p>
+            <p id="inspect-item-desc" class="narrative-font no-widow font-bold text-sm sm:text-base text-[#f4efe6]/95 leading-snug">
+              Click any discovered relic in your satchel to examine its origin and spirit resonance.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Yokai Journal & Persistent Ending Stamp Archive (Full Ending Names, No Abbreviations) -->
+  <div id="journal-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-[#05070f]/82 backdrop-blur-md p-4">
+    <div class="w-full max-w-3xl max-h-[86vh] rounded-2xl bg-[#f4efe6] text-[#141418] border-2 border-[#c83e2b] shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#141418]/15 flex items-center justify-between bg-[#e9e1d0]">
+        <div>
+          <span class="ui-clean text-xs font-bold uppercase tracking-wider text-[#c83e2b]">Traveler's Washi Ledger • Persistent Archive</span>
+          <h2 class="calligraphy-title text-xl sm:text-2xl text-[#141418]" style="text-shadow:none;">Yōkai Journal &amp; Ending Stamps</h2>
+        </div>
+        <button onclick="closeJournalModal()" class="ui-clean text-xs font-bold px-3.5 py-2 rounded-xl bg-[#141418] hover:bg-[#c83e2b] text-[#f4efe6] cursor-pointer">
+          Close ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6">
+        <!-- Persistent Ending Stamps Grid (Full Ending Titles, Zero Abbreviations) -->
+        <div>
+          <h3 class="ui-clean text-xs font-bold uppercase tracking-wider text-[#c83e2b] mb-2.5">
+            Stamped Ending Archive (<span id="journal-endings-count">0</span>/4 Unlocked)
+          </h3>
+          <div id="journal-endings-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Editable Traveler Notes -->
+        <div class="p-4 rounded-xl bg-[#ebe3d3] border border-[#141418]/20">
+          <div class="flex items-center justify-between mb-2">
+            <label for="journal-custom-notes" class="ui-clean text-xs font-bold uppercase tracking-wider text-[#c83e2b]">
+              ✍ Editable Field Notes
+            </label>
+            <button id="btn-save-journal-notes" type="button"
+              class="ui-clean text-xs font-bold px-3.5 py-1.5 rounded-lg bg-[#141418] hover:bg-[#c83e2b] text-[#f4efe6] cursor-pointer transition">
+              Save Notes
+            </button>
+          </div>
+          <textarea id="journal-custom-notes" rows="3"
+            class="narrative-font font-bold w-full p-3 rounded-lg bg-[#faf6ee] text-[#141418] border border-[#141418]/25 text-base focus:outline-none focus:border-[#c83e2b]"
+            placeholder="Write your own spirit observations..."></textarea>
+        </div>
+
+        <!-- Collected Relics & Spirit Chronicle -->
+        <div>
+          <h3 class="ui-clean text-xs font-bold uppercase tracking-wider text-[#141418]/80 mb-2.5">
+            5 Secret Tools &amp; Spirit Chronicle
+          </h3>
+          <div id="journal-entries-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Floating Restore UI Button -->
+  <button id="btn-restore-hud" type="button"
+    class="fixed bottom-4 right-4 z-30 hidden ui-clean text-xs font-bold px-3.5 py-2 rounded-xl bg-[#0d1021]/95 text-[#f4efe6] border border-[#f4efe6]/40 backdrop-blur-md cursor-pointer">
+    Show UI
+  </button>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. 5 SECRET TOOLS SVG ARTWORK & EVIDENCE METADATA
+      // =========================================================================
+      const TOOL_SVGS = {
+        star_compass: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="34" fill="#18223d" stroke="#d4a44a" stroke-width="5"/><circle cx="50" cy="50" r="26" fill="none" stroke="#7ce8d8" stroke-width="1.5" stroke-dasharray="3 3"/><polygon points="50,20 57,44 80,50 57,56 50,80 43,56 20,50 43,44" fill="#e6a145" stroke="#101424" stroke-width="2"/><circle cx="50" cy="50" r="6" fill="#7ce8d8"/></svg>`,
+        reed_whistle: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="24" y="42" width="54" height="16" rx="6" transform="rotate(-24 50 50)" fill="#b89858" stroke="#14110f" stroke-width="3"/><circle cx="40" cy="54" r="3" fill="#14110f"/><circle cx="52" cy="49" r="3" fill="#14110f"/><circle cx="64" cy="44" r="3" fill="#14110f"/><path d="M22 64 Q14 74 24 80" stroke="#7ce8d8" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+        lacquer_box: `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="20" y="34" width="60" height="40" rx="6" fill="#a82419" stroke="#14110f" stroke-width="3"/><rect x="18" y="28" width="64" height="12" rx="4" fill="#c83e2b" stroke="#14110f" stroke-width="3"/><path d="M40 34 L40 74 M60 34 L60 74" stroke="#e6a145" stroke-width="3"/><circle cx="50" cy="54" r="5" fill="#e6a145"/></svg>`,
+        ink_mirror: `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="40" r="24" fill="#1c2438" stroke="#c49a52" stroke-width="4"/><circle cx="50" cy="40" r="18" fill="#0b0d14"/><path d="M42 36 Q50 28 58 36 Q50 46 42 36 Z" fill="#7ce8d8" opacity="0.7"/><rect x="46" y="64" width="8" height="24" rx="3" fill="#6e241b" stroke="#14110f" stroke-width="2.5"/></svg>`,
+        cedar_bell: `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M44 24 C36 12, 48 5, 58 11 C66 16, 61 27, 52 27" stroke="#9e241b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="50" cy="48" r="19" fill="#cfa06e" stroke="#14110f" stroke-width="2.5"/><ellipse cx="50" cy="48" rx="21" ry="3.5" fill="#e6be8a" stroke="#14110f" stroke-width="2"/><circle cx="49" cy="56" r="4" fill="#14110f"/><path d="M46 70 L42 90 L56 90 L52 70 Z" fill="#a82016"/></svg>`
+      };
+
+      const SECRET_TOOLS_DB = {
+        reed_whistle: {
+          id: 'reed_whistle',
+          name: 'River-Reed Whistle',
+          origin: 'Found beneath a loose plank by the Reedy Riverbend',
+          desc: 'Carved from hollow river reed. Its low harmonic trill calms turbulent water sprites and parts river currents.',
+          useHint: 'Resonates with Kappa at the Reedy Riverbend.'
+        },
+        lacquer_box: {
+          id: 'lacquer_box',
+          name: 'Ember Lacquer Box',
+          origin: 'Found tucked beside a hearth stone on the Snowbound Ridge',
+          desc: 'Cinnabar lacquerware holding a steady ember glow that resists even mountain blizzards.',
+          useHint: 'Offer to Yuki-onna on the Snowbound Ridge.'
+        },
+        ink_mirror: {
+          id: 'ink_mirror',
+          name: 'Ink-Drop Mirror',
+          origin: 'Found on a low lacquer table inside the Tea Pavilion',
+          desc: 'Bronze hand mirror pooling dark sumi ink; reflects true spirit forms hidden behind nocturnal illusions.',
+          useHint: 'Offer to Rokurokubi in the Lantern-Lit Tea Pavilion.'
+        },
+        cedar_bell: {
+          id: 'cedar_bell',
+          name: 'Cedar Charm Bell',
+          origin: 'Found hanging from a milestone post on the Foggy Wall Trail',
+          desc: 'Aged bronze bell bound in twine. Rings clear when near earthen barriers or sealed spirit paths.',
+          useHint: 'Ring before Nurikabe on the Foggy Wall Trail.'
+        },
+        star_compass: {
+          id: 'star_compass',
+          name: 'Star-Glass Compass',
+          origin: 'Found inside a hollow cedar root near the Bell-Ring Shrine',
+          desc: 'Brass lens filled with captured starlight that points toward the celestial stair.',
+          useHint: 'Offer to Kitsune during the Bell-Ring Shrine Finale.'
+        }
+      };
+
+      // =========================================================================
+      // 2. CONDITIONAL BAMBOO TIMELINE DATA (BRIEF HISTORICAL ERAS)
+      // =========================================================================
+      const YOKAI_CHRONICLE_DB = {
+        kappa: {
+          name: 'Kappa',
+          kanji: '河童',
+          era: 'Muromachi–Edo (14th–19th c.)',
+          desc: 'Water suijin river sprites recorded in regional fudoki folklore; known for strict etiquette, sumo challenges, and fondness for cucumbers.'
+        },
+        yukionna: {
+          name: 'Yuki-onna',
+          kanji: '雪女',
+          era: 'Muromachi Period (c. 14th–16th c.)',
+          desc: 'First documented in Sōgi’s Sōgi Shokoku Monogatari; mountain snow spirit tied to blizzards and lost travelers in northern provinces.'
+        },
+        rokurokubi: {
+          name: 'Rokurokubi',
+          kanji: 'ろくろ首',
+          era: 'Edo Period (17th–19th c.)',
+          desc: 'Popularized in kaidan ghost anthologies and ukiyo-e prints; nocturnal spirits whose necks elongate while sleeping or watching uninvited guests.'
+        },
+        nurikabe: {
+          name: 'Nurikabe',
+          kanji: '塗壁',
+          era: 'Edo Period (18th–19th c.)',
+          desc: 'Documented in Bakemono Zukushi scrolls and Kyushu night-road lore; invisible or towering earthen wall blocking hasty travelers until tapped at its base.'
+        },
+        kitsune: {
+          name: 'Kitsune',
+          kanji: '狐',
+          era: 'Heian–Edo (8th–19th c.)',
+          desc: 'Messenger spirits of Inari Ōkami in Shinto shrine lore; multi-tailed fox deities testing human sincerity at twilight thresholds.'
+        }
+      };
+
+      // =========================================================================
+      // 3. 5-SCENE SPIRIT ENCOUNTER & WEATHER SCENARIOS + QUESTION BRANCHES
+      // =========================================================================
+      const SCENARIOS = [
+        {
+          id: 1,
+          sceneryKey: 'riverbend',
+          sceneryIcon: '🌊',
+          sceneryLabel: 'Reedy Riverbend',
+          bgmTheme: 'river',
+          yokaiKey: 'kappa',
+          toolId: 'reed_whistle',
+          propWorldPos: [-1.9, 2.55, -18.8],
+          actionLabel: '✦ Observe River Ripples',
+          actionResult: 'Dark current eddies around slick stones while tall reeds sway in the silver drizzle.',
+          speakerName: 'Kappa',
+          speakerKanji: '河童',
+          lines: [
+            'Silver drizzle patters across the mossy riverbank beneath a weathered wooden bridge.',
+            '“Wet stones, mortal. Pay respect—or stay on the bank.”'
+          ],
+          questions: [
+            {
+              prompt: 'Ask about the bridge toll',
+              reply: '“Every crossing between dusk and dawn demands courtesy. Spill the water crowning my head, and my strength drains away.”'
+            },
+            {
+              prompt: 'Ask about the river currents',
+              reply: '“Swift and cold tonight. Look beneath the loose bridge planks if you seek an old river-reed song.”'
+            }
+          ],
+          choices: [
+            {
+              label: 'Gift River-Reed Whistle (+1 Bond)',
+              requiresTool: 'reed_whistle',
+              bond: 1,
+              friction: 0,
+              outcome: 'A hollow reed trill calms the dark current. The Kappa bows and parts the river stones.'
+            },
+            {
+              label: 'Bow politely (Neutral)',
+              bond: 0,
+              friction: 0,
+              outcome: 'Bound by river etiquette, the Kappa returns your bow and steps aside.'
+            },
+            {
+              label: 'Cross without asking (+1 Friction)',
+              bond: 0,
+              friction: 1,
+              outcome: 'Cold spray lashes your boots as the Kappa hisses from the swirling eddy.'
+            }
+          ]
+        },
+        {
+          id: 2,
+          sceneryKey: 'snow_ridge',
+          sceneryIcon: '❄️',
+          sceneryLabel: 'Snowbound Ridge',
+          bgmTheme: 'blizzard',
+          yokaiKey: 'yukionna',
+          toolId: 'lacquer_box',
+          propWorldPos: [2.1, 2.55, -18.5],
+          actionLabel: '✦ Shield Against the Frost Gale',
+          actionResult: 'Yuki-onna glides across deep snowdrifts without leaving a single footprint.',
+          speakerName: 'Yuki-onna',
+          speakerKanji: '雪女',
+          lines: [
+            'Heavy snow squalls streak past the pine ridge as Yuki-onna exhales a plume of freezing mist.',
+            '“Cold takes the careless. What warmth do you carry?”'
+          ],
+          questions: [
+            {
+              prompt: 'Ask about the winter gale',
+              reply: '“The mountain tests those who rush upward. Only a steady heart—or a hearth ember—survives my breath.”'
+            },
+            {
+              prompt: 'Ask why she leaves no footprints',
+              reply: '“Snow remembers only living weight. Walk gently, and the ridge may let you pass.”'
+            }
+          ],
+          choices: [
+            {
+              label: 'Gift Ember Lacquer Box (+1 Bond)',
+              requiresTool: 'lacquer_box',
+              bond: 1,
+              friction: 0,
+              outcome: 'Warm cinnabar glow melts the frost on nearby pines. Yuki-onna parts the squall.'
+            },
+            {
+              label: 'Hold still in the wind (Neutral)',
+              bond: 0,
+              friction: 0,
+              outcome: 'You endure the icy crosswind in quiet respect until she drifts past.'
+            },
+            {
+              label: 'Force through the drift (+1 Friction)',
+              bond: 0,
+              friction: 1,
+              outcome: 'Biting frost stings your hands as the blizzard howls louder at your back.'
+            }
+          ]
+        },
+        {
+          id: 3,
+          sceneryKey: 'tea_pavilion',
+          sceneryIcon: '🏮',
+          sceneryLabel: 'Lantern-Lit Tea Pavilion',
+          bgmTheme: 'inn',
+          yokaiKey: 'rokurokubi',
+          toolId: 'ink_mirror',
+          propWorldPos: [-2.0, 2.65, -18.2],
+          actionLabel: '✦ Watch Shadows on the Shoji',
+          actionResult: 'Heat lightning flashes outside the veranda while paper lanterns cast long shadows across tatami.',
+          speakerName: 'Rokurokubi',
+          speakerKanji: 'ろくろ首',
+          lines: [
+            'Along the cedar rafters, a Rokurokubi’s neck elongates smoothly past the sliding shoji screens.',
+            '“You saw my shadow stretch. Look closer—or look away?”'
+          ],
+          questions: [
+            {
+              prompt: 'Ask about the pavilion shadows',
+              reply: '“By day I tend the tea kettle; at midnight an old curse uncoils my neck across these rafters.”'
+            },
+            {
+              prompt: 'Ask what rests on the back table',
+              reply: '“A small mirror pooling sumi ink. Only dark ink reflects what mortal eyes refuse to admit.”'
+            }
+          ],
+          choices: [
+            {
+              label: 'Gift Ink-Drop Mirror (+1 Bond)',
+              requiresTool: 'ink_mirror',
+              bond: 1,
+              friction: 0,
+              outcome: 'Liquid ink ripples in the glass, reflecting her true human grace. She smiles softly.'
+            },
+            {
+              label: 'Share a quiet nod (Neutral)',
+              bond: 0,
+              friction: 0,
+              outcome: 'You sit calmly on the engawa veranda until she withdraws into the rafters.'
+            },
+            {
+              label: 'Bolt for the door (+1 Friction)',
+              bond: 0,
+              friction: 1,
+              outcome: 'Cedar floorboards creak loudly as you flee the lantern-lit pavilion.'
+            }
+          ]
+        },
+        {
+          id: 4,
+          sceneryKey: 'wall_trail',
+          sceneryIcon: '🧱',
+          sceneryLabel: 'Foggy Wall Trail',
+          bgmTheme: 'wall',
+          yokaiKey: 'nurikabe',
+          toolId: 'cedar_bell',
+          propWorldPos: [2.25, 2.8, -18.0],
+          actionLabel: '✦ Tap the Lower Stone Base',
+          actionResult: 'A heavy subterranean thud echoes through rolling fog as the moss-streaked barrier shifts.',
+          speakerName: 'Nurikabe',
+          speakerKanji: '塗壁',
+          lines: [
+            'A towering stone-and-mud wall blocks the mountain path between two sheer cliff faces.',
+            '(A low subterranean stone rumble blocks the trail.)'
+          ],
+          questions: [
+            {
+              prompt: 'Ask why the mountain path is sealed',
+              reply: '“To halt hasty travelers before the summit shrine. Strike my chest and I never budge; tap my roots and I listen.”'
+            },
+            {
+              prompt: 'Ask about the milestone post nearby',
+              reply: '“A weathered cedar marker stands in the mist. Pilgrims once hung a small bronze bell there.”'
+            }
+          ],
+          choices: [
+            {
+              label: 'Ring Cedar Charm Bell (+1 Bond)',
+              requiresTool: 'cedar_bell',
+              bond: 1,
+              friction: 0,
+              outcome: 'The clear bronze chime resonates through the fog; Nurikabe rumbles aside willingly.'
+            },
+            {
+              label: 'Tap the base patiently (Neutral)',
+              bond: 0,
+              friction: 0,
+              outcome: 'Tapping the lowest stones persuades the earthen giant to yield narrow passage.'
+            },
+            {
+              label: 'Strike the wall (+1 Friction)',
+              bond: 0,
+              friction: 1,
+              outcome: 'Your fist bruises against unyielding stone before the wall grudgingly sinks.'
+            }
+          ]
+        },
+        {
+          id: 5,
+          sceneryKey: 'bell_shrine',
+          sceneryIcon: '⛩️',
+          sceneryLabel: 'Bell-Ring Shrine Finale',
+          bgmTheme: 'shrine',
+          yokaiKey: 'kitsune',
+          toolId: 'star_compass',
+          propWorldPos: [-2.15, 2.55, -18.4],
+          actionLabel: '✦ Pull Braided Rope & Ring Bell',
+          actionResult: 'A deep shrine bell toll clears the autumn fog; a nine-tailed Kitsune materializes on the torii beam.',
+          speakerName: 'Kitsune',
+          speakerKanji: '狐',
+          lines: [
+            'Amber autumn leaves swirl around swaying ema prayer plaques beneath the vermilion Inari archway.',
+            '“Four spirits watched your steps. Now ring the bell—and show what remains in your hand.”'
+          ],
+          questions: [
+            {
+              prompt: 'Ask about the shrine threshold',
+              reply: '“Every spirit you met along the mountain whispered of your manners. This bell weighs sincerity, not strength.”'
+            },
+            {
+              prompt: 'Ask what lies beyond the final torii',
+              reply: '“Either mortal sunrise—or a celestial stair opened only for one who gathered all five relics.”'
+            }
+          ],
+          choices: [
+            {
+              label: 'Offer Star-Glass Compass (+1 Bond)',
+              requiresTool: 'star_compass',
+              bond: 1,
+              friction: 0,
+              isFinale: true,
+              giftedCompass: true,
+              outcome: 'Starlight flares inside the brass compass as the suzu bell tolls across the mountain!'
+            },
+            {
+              label: 'Ring the shrine bell empty-handed',
+              bond: 0,
+              friction: 0,
+              isFinale: true,
+              giftedCompass: false,
+              outcome: 'The heavy braided rope sways as deep temple resonance echoes into the twilight sky.'
+            }
+          ]
+        }
+      ];
+
+      // =========================================================================
+      // 4. 4 ENDINGS & PERSISTENT YOKAI JOURNAL STAMPS (FULL ENDING TITLES, ZERO ABBREVIATIONS)
+      // =========================================================================
+      const ENDINGS_ARCHIVE = [
+        {
+          code: 'BAD',
+          fullLabel: 'Bad Ending',
+          stampTitle: 'Stamp I — Fox-Fire',
+          stampTag: 'Vermilion Burn',
+          title: 'Lost in Fox-Fire',
+          kanji: '狐火迷宮',
+          sceneryKey: 'ending_be',
+          finaleBeat: 'Kitsune: “You walked blind through the mountain.” Endless torii gates close in; twilight never lifts.',
+          journalEntry: '“Walked with haste and closed eyes. The mountain paths folded inward beneath endless red gates.”'
+        },
+        {
+          code: 'HAPPY',
+          fullLabel: 'Happy Ending',
+          stampTitle: 'Stamp II — First Light',
+          stampTag: 'Morning Gold',
+          title: 'Dawn Beyond the Torii',
+          kanji: '夜明け帰還',
+          sceneryKey: 'ending_he',
+          finaleBeat: 'Kitsune: “The mountain remembers your courtesy.” Mist parts to a clear sunrise beyond the shrine.',
+          journalEntry: '“Showed courtesy to river and ridge. At daybreak, the shrine mist parted cleanly.”'
+        },
+        {
+          code: 'TRUE',
+          fullLabel: 'True Ending',
+          stampTitle: 'Stamp III — Lantern Keeper',
+          stampTag: 'Indigo & Silver',
+          title: 'Keeper of the Lantern Path',
+          kanji: '灯守の契り',
+          sceneryKey: 'ending_te',
+          finaleBeat: 'Kitsune: “Four spirits vouched for your heart.” You receive a fox-fire charm as mortal guardian of the path.',
+          journalEntry: '“Met every spirit without fear. Entrusted with a fox-fire charm between worlds.”'
+        },
+        {
+          code: 'SECRET',
+          fullLabel: 'Secret Ending',
+          stampTitle: 'Stamp IV — Sixth Spirit',
+          stampTag: 'Celestial Star Seal',
+          title: 'The Sixth Spirit of the Shrine',
+          kanji: '第六の神霊',
+          sceneryKey: 'ending_secret',
+          finaleBeat: 'Kitsune: “All five answer your bell.” Kappa, Yuki-onna, Rokurokubi, and Nurikabe gather under the starry torii to open the celestial stair.',
+          journalEntry: '“Gathered all five relics and harmonized every spirit. The starry torii opened its celestial stair.”'
+        }
+      ];
+
+      // =========================================================================
+      // 5. DOM REFERENCES & GAME STATE
+      // =========================================================================
+      const container = document.getElementById('canvas-container');
+      const entranceOverlay = document.getElementById('entrance-overlay');
+      const insideOverlay = document.getElementById('inside-overlay');
+      const vnGameplayLayer = document.getElementById('vn-gameplay-layer');
+      const centeredEndingScreen = document.getElementById('centered-ending-screen');
+      const inventorySatchel = document.getElementById('inventory-satchel');
+      const timelineDrawer = document.getElementById('bamboo-timeline-drawer');
+      const portalFlash = document.getElementById('portal-mist-flash');
+      const toriiReticle = document.getElementById('torii-reticle');
+      const propReticle = document.getElementById('prop-reticle');
+      const topHud = document.getElementById('top-hud');
+
+      const btnStepInside = document.getElementById('btn-step-inside');
+      const btnReplayWalk = document.getElementById('btn-replay-walk');
+      const btnBeginStory = document.getElementById('btn-begin-story');
+      const btnFreeLook = document.getElementById('btn-free-look');
+      const freeLookDot = document.getElementById('freelook-dot');
+      const btnToggleHud = document.getElementById('btn-toggle-hud');
+      const btnRestoreHud = document.getElementById('btn-restore-hud');
+      const btnAudioToggle = document.getElementById('btn-audio-toggle');
+      const btnOpenJournal = document.getElementById('btn-open-journal');
+
+      const STORAGE_KEY = 'wsfy_journal_stamps_v3';
+
+      const state = {
+        mode: 'idle', // 'idle' | 'walking' | 'inside' | 'storyboard' | 'freelook'
+        walkProgress: 0,
+        walkDuration: 3.4,
+        mouseX: 0,
+        mouseY: 0,
+        targetMouseX: 0,
+        targetMouseY: 0,
+        isDragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        orbitYaw: 0,
+        orbitPitch: 0.04,
+        orbitDist: 15.5,
+        hudHidden: false,
+        dialogueCollapsed: false,
+        questionMode: false,
+        askedQuestionIdx: null,
+
+        moveOffset: new THREE.Vector3(0, 0, 0),
+        keysPressed: {},
+
+        // Storyboard Progress
+        scenarioIdx: 0,
+        lineIdx: 0,
+        choiceResolved: false,
+        lastOutcome: '',
+        spiritBond: 0,
+        friction: 0,
+        inventory: [],
+        selectedInspectToolId: null,
+        unlockedStamps: [],
+        journalNotes: 'Entered the starlit shrine gate. Five spirit paths await.\n',
+        activeEnding: null,
+        weatherType: 'normal'
+      };
+
+      // Load persistent Journal Stamps & Notes
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved) {
+          if (Array.isArray(saved.unlockedStamps)) state.unlockedStamps = saved.unlockedStamps;
+          if (typeof saved.journalNotes === 'string' && saved.journalNotes.trim()) {
+            state.journalNotes = saved.journalNotes;
+          }
+        }
+      } catch (e) {}
+
+      function persistJournal() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            unlockedStamps: state.unlockedStamps,
+            journalNotes: state.journalNotes
+          }));
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 6. PROCEDURAL WEB AUDIO ENGINE (PER-SCENE BGM + DISTINCT ENDING MUSIC!)
+      // =========================================================================
+      const AudioEngine = {
+        ctx: null,
+        muted: false,
+        bgmTimer: null,
+        weatherTimer: null,
+        currentTheme: null,
+        step: 0,
+        themes: {
+          river: { notes: [293.66, 329.63, 392.0, 440.0, 329.63, 293.66], wave: 'sine', interval: 1100, gain: 0.04, dur: 1.35 },
+          blizzard: { notes: [587.33, 659.25, 783.99, 659.25, 523.25, 587.33], wave: 'triangle', interval: 1050, gain: 0.038, dur: 1.3 },
+          inn: { notes: [220.0, 261.63, 293.66, 329.63, 261.63, 220.0], wave: 'triangle', interval: 1150, gain: 0.04, dur: 1.35 },
+          wall: { notes: [130.81, 146.83, 164.81, 146.83, 130.81, 110.0], wave: 'triangle', interval: 1200, gain: 0.048, dur: 1.4 },
+          shrine: { notes: [329.63, 392.0, 493.88, 587.33, 659.25, 587.33], wave: 'triangle', interval: 1050, gain: 0.042, dur: 1.3 },
+
+          // 4 Distinct Ending Musical Motifs
+          ending_HAPPY: { notes: [261.63, 329.63, 392.0, 523.25, 659.25, 523.25, 392.0], wave: 'sine', interval: 780, gain: 0.055, dur: 1.4 },
+          ending_BAD: { notes: [110.0, 116.54, 155.56, 110.0, 103.83, 146.83], wave: 'sawtooth', interval: 1250, gain: 0.035, dur: 1.6 },
+          ending_TRUE: { notes: [293.66, 369.99, 440.0, 587.33, 659.25, 739.99, 587.33], wave: 'triangle', interval: 720, gain: 0.052, dur: 1.5 },
+          ending_SECRET: { notes: [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1046.5, 783.99], wave: 'sine', interval: 560, gain: 0.05, dur: 1.55 }
+        },
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        },
+        toggleMute() {
+          this.muted = !this.muted;
+          if (this.muted) {
+            this.stopLoops();
+          } else if (this.currentTheme) {
+            const t = this.currentTheme;
+            this.currentTheme = null;
+            this.setSceneAudio(t);
+          }
+          return this.muted;
+        },
+        stopLoops() {
+          if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+          if (this.weatherTimer) { clearInterval(this.weatherTimer); this.weatherTimer = null; }
+        },
+        playTone(freq, type, gainVal, dur, delay = 0) {
+          if (this.muted || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.05);
+          } catch (e) {}
+        },
+        playNoiseBurst(gainVal, dur, filterFreq = 800) {
+          if (this.muted || !this.ctx) return;
+          try {
+            const bufferSize = Math.floor(this.ctx.sampleRate * dur);
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = filterFreq;
+
+            const gain = this.ctx.createGain();
+            const now = this.ctx.currentTime;
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            noise.start(now);
+          } catch (e) {}
+        },
+        setSceneAudio(themeKey) {
+          if (this.currentTheme === themeKey) return;
+          this.currentTheme = themeKey;
+          this.stopLoops();
+          if (this.muted) return;
+          this.init();
+          this.step = 0;
+
+          const cfg = this.themes[themeKey] || this.themes.shrine;
+
+          this.bgmTimer = setInterval(() => {
+            if (this.muted || !this.ctx) return;
+            const f = cfg.notes[this.step % cfg.notes.length];
+            this.step++;
+            this.playTone(f, cfg.wave, cfg.gain, cfg.dur);
+            if (themeKey === 'ending_SECRET' || themeKey === 'ending_TRUE') {
+              this.playTone(f * 1.5, 'sine', cfg.gain * 0.45, cfg.dur * 1.1, 0.14);
+            }
+          }, cfg.interval);
+
+          // Environmental Weather Loop per Scene
+          this.weatherTimer = setInterval(() => {
+            if (this.muted || !this.ctx) return;
+            if (themeKey === 'river') {
+              this.playNoiseBurst(0.015, 0.45, 1400);
+            } else if (themeKey === 'blizzard') {
+              this.playNoiseBurst(0.032, 0.95, 520);
+            } else if (themeKey === 'inn') {
+              this.playTone(95, 'sine', 0.025, 0.6);
+            } else if (themeKey === 'wall') {
+              this.playNoiseBurst(0.02, 0.7, 360);
+            } else if (themeKey === 'shrine') {
+              this.playNoiseBurst(0.014, 0.5, 1100);
+            }
+          }, 1900);
+        },
+        playToolPickup(toolId) {
+          if (this.muted) return;
+          this.init();
+          if (toolId === 'reed_whistle') this.playTone(587.33, 'sine', 0.07, 0.35);
+          if (toolId === 'lacquer_box') this.playTone(320, 'square', 0.04, 0.12);
+          if (toolId === 'ink_mirror') this.playTone(880, 'sine', 0.06, 0.4);
+          if (toolId === 'cedar_bell') this.playTone(1046.5, 'triangle', 0.07, 0.5);
+          if (toolId === 'star_compass') this.playTone(1174.66, 'sine', 0.07, 0.45);
+          this.playTone(523.25, 'triangle', 0.08, 0.35, 0.14);
+          this.playTone(783.99, 'triangle', 0.09, 0.55, 0.28);
+        },
+        playDialogueTick() {
+          if (this.muted) return;
+          this.init();
+          this.playTone(620, 'sine', 0.022, 0.07);
+        },
+        playEncounterSFX(sceneIdx) {
+          if (this.muted) return;
+          this.init();
+          if (sceneIdx === 0) this.playNoiseBurst(0.035, 0.4, 900);
+          if (sceneIdx === 1) this.playTone(987.77, 'sine', 0.06, 0.6);
+          if (sceneIdx === 2) this.playTone(185, 'sawtooth', 0.03, 0.35);
+          if (sceneIdx === 3) this.playTone(73.42, 'triangle', 0.11, 0.85);
+          if (sceneIdx === 4) {
+            this.playTone(392.0, 'sine', 0.09, 1.4);
+            this.playTone(783.99, 'triangle', 0.06, 1.2, 0.05);
+          }
+        },
+        playEndingMusic(endingCode) {
+          if (this.muted) return;
+          this.init();
+          this.playTone(98.0, 'triangle', 0.12, 1.5);
+          this.playTone(392.0, 'sine', 0.08, 1.6, 0.1);
+          this.playNoiseBurst(0.04, 0.45, 1600);
+          this.setSceneAudio(`ending_${endingCode}`);
+        }
+      };
+
+      // =========================================================================
+      // 7. THREE.JS 3D SCENE (TORII + 5 RICH ENVIRONMENTS + 5 3D YŌKAI + IN-WORLD PROPS)
+      // =========================================================================
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x060812);
+      scene.fog = new THREE.FogExp2(0x0a0e1d, 0.026);
+
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 220);
+      const CAM_START = new THREE.Vector3(0, 2.35, 15.5);
+      const CAM_LOOK_START = new THREE.Vector3(0, 3.6, -2.0);
+      camera.position.copy(CAM_START);
+      camera.lookAt(CAM_LOOK_START);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      container.appendChild(renderer.domElement);
+
+      function createGlowTexture(innerColor, midColor, outerColor) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+        grad.addColorStop(0, innerColor);
+        grad.addColorStop(0.35, midColor);
+        grad.addColorStop(1, outerColor);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      function createSkyTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 2048;
+        canvas.height = 1024;
+        const ctx = canvas.getContext('2d');
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, 1024);
+        skyGrad.addColorStop(0.0, '#04050c');
+        skyGrad.addColorStop(0.35, '#090d1f');
+        skyGrad.addColorStop(0.68, '#131933');
+        skyGrad.addColorStop(1.0, '#090c18');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, 2048, 1024);
+
+        for (let i = 0; i < 2400; i++) {
+          const x = Math.random() * 2048;
+          const y = Math.random() * 760;
+          const r = Math.random() < 0.9 ? Math.random() * 1.2 + 0.3 : Math.random() * 2.1 + 1.1;
+          const alpha = 0.35 + Math.random() * 0.65;
+          ctx.fillStyle = Math.random() > 0.78 ? `rgba(175, 235, 255, ${alpha})` : `rgba(240, 242, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      function createStoneTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#2c313d';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 800; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          const r = 3 + Math.random() * 18;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(20, 23, 30, 0.28)' : 'rgba(42, 68, 52, 0.26)';
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      function createWoodTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#9e2820';
+        ctx.fillRect(0, 0, 256, 512);
+        for (let i = 0; i < 240; i++) {
+          ctx.fillStyle = Math.random() > 0.4 ? 'rgba(55, 12, 10, 0.22)' : 'rgba(208, 68, 52, 0.16)';
+          ctx.fillRect(Math.random() * 256, 0, 1 + Math.random() * 3, 512);
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      const skyTexture = createSkyTexture();
+      const stoneTexture = createStoneTexture();
+      const woodTexture = createWoodTexture();
+      const cyanGlowTex = createGlowTexture('rgba(235, 255, 252, 1)', 'rgba(124, 232, 216, 0.55)', 'rgba(124, 232, 216, 0)');
+      const amberGlowTex = createGlowTexture('rgba(255, 240, 200, 1)', 'rgba(230, 161, 69, 0.55)', 'rgba(230, 161, 69, 0)');
+      const snowFlakeTex = createGlowTexture('rgba(255, 255, 255, 1)', 'rgba(210, 235, 255, 0.8)', 'rgba(210, 235, 255, 0)');
+
+      const skyDome = new THREE.Mesh(
+        new THREE.SphereGeometry(140, 48, 32),
+        new THREE.MeshBasicMaterial({ map: skyTexture, side: THREE.BackSide, fog: false })
+      );
+      skyDome.rotation.y = -Math.PI * 0.45;
+      scene.add(skyDome);
+
+      // Crescent Moon
+      const moonGroup = new THREE.Group();
+      moonGroup.position.set(-24, 24, -68);
+      const moonShape = new THREE.Shape();
+      moonShape.absarc(0, 0, 3.2, -Math.PI * 0.35, Math.PI * 0.65, false);
+      moonShape.absarc(1.15, 0.55, 2.75, Math.PI * 0.62, -Math.PI * 0.32, true);
+      moonGroup.add(new THREE.Mesh(new THREE.ShapeGeometry(moonShape, 32), new THREE.MeshBasicMaterial({ color: 0xf4efe2, fog: false })));
+      scene.add(moonGroup);
+
+      // Lights
+      const hemiLight = new THREE.HemisphereLight(0x3a4b7a, 0x0c111d, 0.85);
+      scene.add(hemiLight);
+
+      const moonDirLight = new THREE.DirectionalLight(0x8aa8e6, 1.05);
+      moonDirLight.position.set(-22, 32, -28);
+      scene.add(moonDirLight);
+
+      const backRimLight = new THREE.PointLight(0x6888d8, 1.6, 55);
+      backRimLight.position.set(0, 7.5, -14);
+      scene.add(backRimLight);
+
+      const encounterSpotLight = new THREE.PointLight(0xfff1d6, 1.8, 22);
+      encounterSpotLight.position.set(0, 6.2, -16.5);
+      scene.add(encounterSpotLight);
+
+      // Ground
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x131922, map: stoneTexture, roughness: 0.95 });
+      const groundMesh = new THREE.Mesh(new THREE.PlaneGeometry(110, 110, 24, 24), groundMat);
+      groundMesh.rotation.x = -Math.PI / 2;
+      scene.add(groundMesh);
+
+      // Stone Staircase & Hero Vermilion Torii Gate
+      const stepMat = new THREE.MeshStandardMaterial({ color: 0x454c59, map: stoneTexture, roughness: 0.88 });
+      const stairsGroup = new THREE.Group();
+      for (let i = 0; i < 14; i++) {
+        const t = i / 14;
+        const stepWidth = 5.2 - t * 0.65;
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(stepWidth, 0.22, 1.05), stepMat);
+        slab.position.set(0, i * 0.15 + 0.1, 11.5 - i * 0.96);
+        stairsGroup.add(slab);
+      }
+      const upperLanding = new THREE.Mesh(new THREE.BoxGeometry(22, 2.2, 38), stepMat);
+      upperLanding.position.set(0, 1.05, -20.5);
+      stairsGroup.add(upperLanding);
+      scene.add(stairsGroup);
+
+      const toriiGroup = new THREE.Group();
+      toriiGroup.position.set(0, 2.15, -2.2);
+      const vermilionMat = new THREE.MeshStandardMaterial({ color: 0xc8372d, map: woodTexture, roughness: 0.62, metalness: 0.12 });
+      const darkCapMat = new THREE.MeshStandardMaterial({ color: 0x1b1e26, roughness: 0.7, metalness: 0.25 });
+      const goldAccentMat = new THREE.MeshStandardMaterial({ color: 0xd4a44a, roughness: 0.38, metalness: 0.72 });
+
+      const pillarGeo = new THREE.CylinderGeometry(0.32, 0.38, 6.6, 20);
+      const leftPillar = new THREE.Mesh(pillarGeo, vermilionMat);
+      leftPillar.position.set(-2.35, 3.2, 0);
+      const rightPillar = new THREE.Mesh(pillarGeo, vermilionMat);
+      rightPillar.position.set(2.35, 3.2, 0);
+      const nuki = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.36, 0.28), vermilionMat);
+      nuki.position.set(0, 4.85, 0);
+      const kasagiMesh = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.48, 0.65), vermilionMat);
+      kasagiMesh.position.set(0, 6.22, 0);
+      const roofCapMesh = new THREE.Mesh(new THREE.BoxGeometry(8.9, 0.22, 0.75), darkCapMat);
+      roofCapMesh.position.set(0, 6.52, 0);
+      const plaqueFrame = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.18, 0.16), goldAccentMat);
+      plaqueFrame.position.set(0, 5.56, 0.22);
+
+      const ropeCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-2.15, 4.65, 0.24),
+        new THREE.Vector3(0, 3.98, 0.3),
+        new THREE.Vector3(2.15, 4.65, 0.24)
+      ]);
+      const shimenawaMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(ropeCurve, 24, 0.13, 10, false),
+        new THREE.MeshStandardMaterial({ color: 0xc2ab78, roughness: 0.9 })
+      );
+
+      toriiGroup.add(leftPillar, rightPillar, nuki, kasagiMesh, roofCapMesh, plaqueFrame, shimenawaMesh);
+
+      const toriiHitbox = new THREE.Mesh(new THREE.BoxGeometry(7.2, 6.8, 2.2), new THREE.MeshBasicMaterial({ visible: false }));
+      toriiHitbox.position.set(0, 3.4, 0);
+      toriiGroup.add(toriiHitbox);
+      scene.add(toriiGroup);
+
+      // =========================================================================
+      // 8. 3D YŌKAI SCULPTURE BUILDERS (GUIDED BY YOUR 5 REFERENCE IMAGES!)
+      // =========================================================================
+      const yokaiStageGroup = new THREE.Group();
+      yokaiStageGroup.position.set(0, 2.15, -19.5);
+      scene.add(yokaiStageGroup);
+
+      let activeYokaiRig = null;
+
+      function build3DYokaiSculpture(yokaiKey) {
+        while (yokaiStageGroup.children.length > 0) {
+          yokaiStageGroup.remove(yokaiStageGroup.children[0]);
+        }
+        activeYokaiRig = null;
+        if (!yokaiKey) return;
+
+        const root = new THREE.Group();
+
+        if (yokaiKey === 'kappa') {
+          // Crouched amphibious river sprite with water-filled dish crown & turtle shell (ref image_ee754d.jpg)
+          const skinMat = new THREE.MeshStandardMaterial({ color: 0x5c9674, roughness: 0.55 });
+          const shellMat = new THREE.MeshStandardMaterial({ color: 0x264232, roughness: 0.8 });
+          const beakMat = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.45 });
+          const waterMat = new THREE.MeshBasicMaterial({ color: 0x8ce8c3 });
+
+          const torso = new THREE.Mesh(new THREE.SphereGeometry(0.68, 16, 16), skinMat);
+          torso.scale.set(0.95, 1.15, 0.85);
+          torso.position.set(0, 1.15, 0);
+
+          const shell = new THREE.Mesh(new THREE.SphereGeometry(0.76, 16, 16), shellMat);
+          shell.scale.set(1.0, 1.25, 0.65);
+          shell.position.set(0, 1.2, -0.26);
+
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 16), skinMat);
+          head.position.set(0, 2.02, 0.14);
+
+          const dishRim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.055, 8, 20), shellMat);
+          dishRim.rotation.x = Math.PI / 2;
+          dishRim.position.set(0, 2.42, 0.14);
+
+          const dishWater = new THREE.Mesh(new THREE.CircleGeometry(0.26, 20), waterMat);
+          dishWater.rotation.x = -Math.PI / 2;
+          dishWater.position.set(0, 2.43, 0.14);
+
+          const beak = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.34, 6), beakMat);
+          beak.rotation.x = Math.PI / 2;
+          beak.position.set(0, 1.98, 0.62);
+
+          const eyeGeo = new THREE.SphereGeometry(0.06, 10, 10);
+          const eyeMat = new THREE.MeshBasicMaterial({ color: 0xf4efe6 });
+          const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+          leftEye.position.set(-0.18, 2.12, 0.52);
+          const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+          rightEye.position.set(0.18, 2.12, 0.52);
+
+          // Crouched limbs
+          const armGeo = new THREE.CylinderGeometry(0.1, 0.12, 0.85, 8);
+          const leftArm = new THREE.Mesh(armGeo, skinMat);
+          leftArm.position.set(-0.72, 1.0, 0.25);
+          leftArm.rotation.z = 0.45;
+          const rightArm = new THREE.Mesh(armGeo, skinMat);
+          rightArm.position.set(0.72, 1.0, 0.25);
+          rightArm.rotation.z = -0.45;
+
+          const rockPerch = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), stepMat);
+          rockPerch.scale.set(1.4, 0.45, 1.2);
+          rockPerch.position.set(0, 0.25, 0);
+
+          root.add(rockPerch, torso, shell, head, dishRim, dishWater, beak, leftEye, rightEye, leftArm, rightArm);
+          activeYokaiRig = { type: 'kappa', root, head };
+        } else if (yokaiKey === 'yukionna') {
+          // Floating ghostly woman in flowing white-and-ink kimono sleeves + frost breath trail (ref image_ee7513.jpg)
+          const kimonoMat = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.7, side: THREE.DoubleSide });
+          const iceTrimMat = new THREE.MeshStandardMaterial({ color: 0x7ab8eb, emissive: 0x264e73, roughness: 0.4 });
+          const hairMat = new THREE.MeshStandardMaterial({ color: 0x10121a, roughness: 0.85 });
+
+          const bodyDress = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.7, 16, 1, true), kimonoMat);
+          bodyDress.position.set(0, 1.9, 0);
+
+          const leftSleeve = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.6), kimonoMat);
+          leftSleeve.position.set(-1.05, 2.35, 0.1);
+          leftSleeve.rotation.set(0.1, 0.2, 0.45);
+
+          const rightSleeve = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.6), kimonoMat);
+          rightSleeve.position.set(1.05, 2.35, 0.1);
+          rightSleeve.rotation.set(0.1, -0.2, -0.45);
+
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 16), kimonoMat);
+          head.position.set(0, 3.45, 0.05);
+
+          const hairBack = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.85, 12), hairMat);
+          hairBack.position.set(0, 2.85, -0.18);
+
+          const frostPin = new THREE.Mesh(new THREE.OctahedronGeometry(0.14), iceTrimMat);
+          frostPin.position.set(-0.26, 3.72, 0.12);
+
+          // Curling frost breath ribbon
+          const breathCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(0.15, 3.35, 0.35),
+            new THREE.Vector3(0.85, 3.1, 0.95),
+            new THREE.Vector3(1.65, 3.45, 1.2)
+          ]);
+          const breathMesh = new THREE.Mesh(
+            new THREE.TubeGeometry(breathCurve, 20, 0.07, 8, false),
+            new THREE.MeshBasicMaterial({ color: 0xb8e6ff, transparent: true, opacity: 0.72 })
+          );
+
+          root.add(bodyDress, leftSleeve, rightSleeve, head, hairBack, frostPin, breathMesh);
+          activeYokaiRig = { type: 'yukionna', root, leftSleeve, rightSleeve, breathMesh };
+        } else if (yokaiKey === 'rokurokubi') {
+          // Seated kimono figure with long, sinuous coiling neck & flowing dark hair (ref image_ee7530.jpg)
+          const robeMat = new THREE.MeshStandardMaterial({ color: 0x1e2c4a, roughness: 0.75 });
+          const obiMat = new THREE.MeshStandardMaterial({ color: 0xd97724, roughness: 0.6 });
+          const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.65 });
+          const hairMat = new THREE.MeshStandardMaterial({ color: 0x0f1017, roughness: 0.9 });
+
+          const torso = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.65, 14), robeMat);
+          torso.position.set(-0.4, 0.85, 0);
+
+          const obi = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.58, 0.32, 14), obiMat);
+          obi.position.set(-0.4, 1.0, 0);
+
+          const neckCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-0.4, 1.6, 0),
+            new THREE.Vector3(-1.1, 2.35, 0.25),
+            new THREE.Vector3(-0.2, 3.25, 0.3),
+            new THREE.Vector3(0.95, 3.15, 0.45),
+            new THREE.Vector3(0.65, 2.55, 0.75)
+          ]);
+          const neckMesh = new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 32, 0.13, 10, false), skinMat);
+
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), skinMat);
+          head.scale.set(0.9, 1.12, 0.95);
+          head.position.set(0.65, 2.48, 0.78);
+
+          const hairStream = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.4, 10), hairMat);
+          hairStream.position.set(0.75, 2.05, 0.65);
+          hairStream.rotation.z = -0.25;
+
+          root.add(torso, obi, neckMesh, head, hairStream);
+          activeYokaiRig = { type: 'rokurokubi', root, head, neckMesh };
+        } else if (yokaiKey === 'nurikabe') {
+          // Towering rectangular ink-and-stone wall monolith with brooding spectral eyes & vertical kanji (ref image_ee7268.jpg)
+          const monolithMat = new THREE.MeshStandardMaterial({ color: 0x222836, map: stoneTexture, roughness: 0.92 });
+          const eyeGlowMat = new THREE.MeshBasicMaterial({ color: 0x8cc8ff });
+
+          const wallBlock = new THREE.Mesh(new THREE.BoxGeometry(3.4, 5.4, 1.25), monolithMat);
+          wallBlock.position.set(0, 2.7, -0.4);
+
+          const brow = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.24, 0.2), new THREE.MeshStandardMaterial({ color: 0x0e1118 }));
+          brow.position.set(0, 3.65, 0.28);
+
+          const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), eyeGlowMat);
+          leftEye.scale.set(1.4, 0.65, 0.5);
+          leftEye.position.set(-0.58, 3.38, 0.28);
+
+          const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), eyeGlowMat);
+          rightEye.scale.set(1.4, 0.65, 0.5);
+          rightEye.position.set(0.58, 3.38, 0.28);
+
+          // Glowing vertical calligraphy inscription tablet
+          const scriptCanvas = document.createElement('canvas');
+          scriptCanvas.width = 128;
+          scriptCanvas.height = 256;
+          const sCtx = scriptCanvas.getContext('2d');
+          sCtx.fillStyle = '#7ce8d8';
+          sCtx.font = 'bold 54px serif';
+          sCtx.textAlign = 'center';
+          sCtx.fillText('塗', 64, 72);
+          sCtx.fillText('壁', 64, 144);
+          sCtx.fillText('封', 64, 216);
+          const scriptPlane = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.85, 1.75),
+            new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(scriptCanvas), transparent: true })
+          );
+          scriptPlane.position.set(0, 1.75, 0.26);
+
+          root.add(wallBlock, brow, leftEye, rightEye, scriptPlane);
+          activeYokaiRig = { type: 'nurikabe', root, leftEye, rightEye };
+        } else if (yokaiKey === 'kitsune') {
+          // White/cream fox with red-tipped ear/tail accents, sweeping multi-tails & red collar bell (ref image_ee750f.jpg)
+          const furMat = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.6 });
+          const redAccentMat = new THREE.MeshStandardMaterial({ color: 0xc83e2b, emissive: 0x3b0b06, roughness: 0.5 });
+
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.55, 1.45, 14), furMat);
+          body.position.set(0, 0.85, 0.2);
+
+          const chestRuff = new THREE.Mesh(new THREE.SphereGeometry(0.48, 14, 14), furMat);
+          chestRuff.position.set(0, 1.45, 0.28);
+
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 8, 20), redAccentMat);
+          collar.rotation.x = Math.PI / 2;
+          collar.position.set(0, 1.62, 0.25);
+
+          const suzuBell = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), goldAccentMat);
+          suzuBell.position.set(0, 1.56, 0.64);
+
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 16), furMat);
+          head.position.set(0, 1.98, 0.34);
+
+          const snout = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.44, 10), furMat);
+          snout.rotation.x = Math.PI / 2;
+          snout.position.set(0, 1.92, 0.78);
+
+          const earGeo = new THREE.ConeGeometry(0.14, 0.52, 8);
+          const leftEar = new THREE.Mesh(earGeo, redAccentMat);
+          leftEar.position.set(-0.22, 2.42, 0.28);
+          leftEar.rotation.z = 0.22;
+          const rightEar = new THREE.Mesh(earGeo, redAccentMat);
+          rightEar.position.set(0.22, 2.42, 0.28);
+          rightEar.rotation.z = -0.22;
+
+          // Sweeping 7-tail fan with red-tipped ends
+          const tailGroup = new THREE.Group();
+          tailGroup.position.set(0, 0.75, -0.25);
+          for (let i = -3; i <= 3; i++) {
+            const angle = i * 0.28;
+            const tailPivot = new THREE.Group();
+            tailPivot.rotation.z = angle;
+            tailPivot.rotation.x = -0.45 - Math.abs(i) * 0.06;
+
+            const tailMain = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.65, 10), furMat);
+            tailMain.position.set(0, 0.85, 0);
+            const tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.45, 10), redAccentMat);
+            tailTip.position.set(0, 1.62, 0);
+
+            tailPivot.add(tailMain, tailTip);
+            tailGroup.add(tailPivot);
+          }
+
+          root.add(body, chestRuff, collar, suzuBell, head, snout, leftEar, rightEar, tailGroup);
+          activeYokaiRig = { type: 'kitsune', root, head, tailGroup };
+        }
+
+        yokaiStageGroup.add(root);
+      }
+
+      // =========================================================================
+      // 9. LAYERED 3D ENVIRONMENT PROPS & IN-WORLD DISCOVERABLE RELIC MESHES
+      // =========================================================================
+      const dynamicSettingGroup = new THREE.Group();
+      dynamicSettingGroup.position.set(0, 2.15, -20);
+      scene.add(dynamicSettingGroup);
+
+      const propWorldGroup = new THREE.Group();
+      scene.add(propWorldGroup);
+      let activePropMesh = null;
+      let activePropHitbox = null;
+
+      function spawnInWorldToolProp(sc) {
+        while (propWorldGroup.children.length > 0) {
+          propWorldGroup.remove(propWorldGroup.children[0]);
+        }
+        activePropMesh = null;
+        activePropHitbox = null;
+
+        if (!sc || !sc.toolId || state.inventory.includes(sc.toolId) || state.activeEnding) return;
+
+        const [px, py, pz] = sc.propWorldPos || [-1.8, 2.6, -18.5];
+        const holder = new THREE.Group();
+        holder.position.set(px, py, pz);
+
+        // Tactile physical 3D relic sculpture tucked naturally into the scenery (no spoiler label!)
+        const relicMat = new THREE.MeshStandardMaterial({
+          color: 0xe6a145,
+          emissive: 0x5c370c,
+          roughness: 0.35,
+          metalness: 0.65
+        });
+        const coreMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 1), relicMat);
+        const haloSprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: amberGlowTex,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            opacity: 0.65,
+            depthWrite: false
+          })
+        );
+        haloSprite.scale.set(1.2, 1.2, 1);
+
+        const hitbox = new THREE.Mesh(
+          new THREE.SphereGeometry(0.75, 10, 10),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitbox.userData.toolId = sc.toolId;
+
+        holder.add(coreMesh, haloSprite, hitbox);
+        propWorldGroup.add(holder);
+
+        activePropMesh = holder;
+        activePropHitbox = hitbox;
+      }
+
+      function buildSetting3DProps(sceneryKey) {
+        while (dynamicSettingGroup.children.length > 0) {
+          dynamicSettingGroup.remove(dynamicSettingGroup.children[0]);
+        }
+
+        if (sceneryKey === 'riverbend') {
+          // Flowing river, arched wooden bridge with rails, stepping boulders & swaying reeds
+          const water = new THREE.Mesh(
+            new THREE.PlaneGeometry(28, 16),
+            new THREE.MeshStandardMaterial({ color: 0x0b2e33, roughness: 0.18, metalness: 0.75 })
+          );
+          water.rotation.x = -Math.PI / 2;
+          water.position.y = 0.05;
+
+          const bridgeDeck = new THREE.Mesh(
+            new THREE.BoxGeometry(6.4, 0.26, 3.0),
+            new THREE.MeshStandardMaterial({ color: 0x4a3423, roughness: 0.85 })
+          );
+          bridgeDeck.position.set(0, 0.55, 0.6);
+
+          const railL = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.14, 0.14), new THREE.MeshStandardMaterial({ color: 0x382619 }));
+          railL.position.set(0, 1.15, 1.95);
+          const railR = railL.clone();
+          railR.position.set(0, 1.15, -0.75);
+
+          dynamicSettingGroup.add(water, bridgeDeck, railL, railR);
+
+          for (let i = 0; i < 34; i++) {
+            const reed = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.03, 0.05, 1.6 + Math.random() * 1.1, 5),
+              new THREE.MeshStandardMaterial({ color: 0x336347 })
+            );
+            reed.position.set((Math.random() - 0.5) * 12, 0.8, (Math.random() - 0.5) * 7);
+            dynamicSettingGroup.add(reed);
+          }
+        } else if (sceneryKey === 'snow_ridge') {
+          // Deep snowdrifts, jagged ridge boulders & frost-dusted pines
+          const snowBank = new THREE.Mesh(
+            new THREE.CylinderGeometry(8.5, 11, 1.3, 18),
+            new THREE.MeshStandardMaterial({ color: 0xe3f2ff, roughness: 0.85 })
+          );
+          snowBank.position.y = 0.25;
+          const hearthStone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65, 0), stepMat);
+          hearthStone.position.set(2.1, 0.45, 1.5);
+          dynamicSettingGroup.add(snowBank, hearthStone);
+        } else if (sceneryKey === 'tea_pavilion') {
+          // Wooden engawa veranda, glowing shoji screens, tatami platform & hanging paper lanterns
+          const shojiMat = new THREE.MeshBasicMaterial({ color: 0xffd28a, transparent: true, opacity: 0.44 });
+          const screen = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 4.0), shojiMat);
+          screen.position.set(0, 2.2, -2.6);
+          const verandaBeam = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.32, 0.45), new THREE.MeshStandardMaterial({ color: 0x2b1b12 }));
+          verandaBeam.position.set(0, 4.2, -1.6);
+          const lacquerTable = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.45, 0.9), new THREE.MeshStandardMaterial({ color: 0x6e1a12 }));
+          lacquerTable.position.set(-2.0, 0.3, 1.8);
+          dynamicSettingGroup.add(screen, verandaBeam, lacquerTable);
+        } else if (sceneryKey === 'wall_trail') {
+          // Sheer cliff walls framing the trail + weathered milestone post
+          const cliffL = new THREE.Mesh(new THREE.DodecahedronGeometry(4.2, 1), stepMat);
+          cliffL.position.set(-5.5, 3.2, -1.0);
+          const cliffR = cliffL.clone();
+          cliffR.position.set(5.5, 3.2, -1.0);
+          const milestone = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.45, 0.42), stepMat);
+          milestone.position.set(2.25, 0.72, 2.0);
+          dynamicSettingGroup.add(cliffL, cliffR, milestone);
+        } else if (sceneryKey === 'bell_shrine' || sceneryKey === 'ending_secret' || sceneryKey === 'ending_he') {
+          // Inner Inari archway, hanging suzu bell & rows of ema prayer plaques
+          const innerTorii = toriiGroup.clone();
+          innerTorii.position.set(0, 0, -2.4);
+          innerTorii.scale.setScalar(0.9);
+          const bellOrb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 16), goldAccentMat);
+          bellOrb.position.set(0, 3.25, -2.0);
+          const emaRack = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 0.25), new THREE.MeshStandardMaterial({ color: 0x4a321f }));
+          emaRack.position.set(-3.1, 1.1, 0.4);
+          dynamicSettingGroup.add(innerTorii, bellOrb, emaRack);
+        }
+      }
+
+      // Stone Lanterns
+      const lanterns = [];
+      const lanternStoneMat = new THREE.MeshStandardMaterial({ color: 0x48505e, map: stoneTexture, roughness: 0.9 });
+      const lanternCoreMat = new THREE.MeshBasicMaterial({ color: 0xffcf75 });
+
+      function createStoneLantern(x, y, z, scale = 1) {
+        const g = new THREE.Group();
+        g.position.set(x, y, z);
+        g.scale.setScalar(scale);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.1, 8), lanternStoneMat);
+        shaft.position.y = 0.55;
+        const firebox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.42), lanternCoreMat);
+        firebox.position.y = 1.32;
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(0.64, 0.42, 4), lanternStoneMat);
+        roof.position.y = 1.74;
+        roof.rotation.y = Math.PI / 4;
+        g.add(shaft, firebox, roof);
+
+        const light = new THREE.PointLight(0xe6a145, 1.65, 11, 1.8);
+        light.position.set(0, 1.35, 0);
+        g.add(light);
+
+        const glowSprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: amberGlowTex, transparent: true, blending: THREE.AdditiveBlending, opacity: 0.78, depthWrite: false })
+        );
+        glowSprite.scale.set(2.3, 2.3, 1);
+        glowSprite.position.set(0, 1.35, 0);
+        g.add(glowSprite);
+
+        scene.add(g);
+        lanterns.push({ light, sprite: glowSprite, baseIntensity: 1.6, phase: Math.random() * Math.PI * 2 });
+      }
+
+      createStoneLantern(2.25, 0.42, 9.6, 1.05);
+      createStoneLantern(-2.55, 0.52, 8.2, 0.98);
+      createStoneLantern(-1.75, 1.38, 3.2, 0.88);
+      createStoneLantern(2.85, 2.15, -1.6, 0.85);
+      createStoneLantern(-2.8, 2.15, -15.5, 0.9);
+      createStoneLantern(2.8, 2.15, -15.5, 0.9);
+
+      // Cedar Trees
+      const barkMat = new THREE.MeshStandardMaterial({ color: 0x16141a, roughness: 0.96 });
+      const foliageMat = new THREE.MeshStandardMaterial({ color: 0x0d1b1e, roughness: 0.9 });
+      function createCedarTree(x, y, z, height, trunkRadius, seed) {
+        const tree = new THREE.Group();
+        tree.position.set(x, y, z);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(trunkRadius * 0.65, trunkRadius, height, 8), barkMat);
+        trunk.position.y = height * 0.5;
+        tree.add(trunk);
+        for (let i = 0; i < 5; i++) {
+          const frac = i / 5;
+          const pad = new THREE.Mesh(new THREE.ConeGeometry((2.6 - frac * 1.3) * (height / 11), 1.6, 7), foliageMat);
+          pad.position.set(Math.sin(seed + i) * 0.6, height * (0.48 + frac * 0.52), 0);
+          tree.add(pad);
+        }
+        scene.add(tree);
+      }
+      createCedarTree(-6.2, 0.2, 9.2, 13.5, 0.55, 1.1);
+      createCedarTree(6.4, 0.2, 8.6, 14.0, 0.58, 2.4);
+      createCedarTree(-7.8, 0.8, 3.0, 14.5, 0.48, 3.7);
+      createCedarTree(7.5, 0.8, 2.2, 13.8, 0.46, 4.9);
+      createCedarTree(-6.5, 2.0, -15.5, 15.5, 0.45, 2.2);
+      createCedarTree(6.5, 2.0, -15.5, 15.5, 0.45, 4.1);
+
+      // Weather & Spirit Motes Particle System
+      const moteCount = 460;
+      const moteGeo = new THREE.BufferGeometry();
+      const motePositions = new Float32Array(moteCount * 3);
+      const moteSpeeds = new Float32Array(moteCount);
+      for (let i = 0; i < moteCount; i++) {
+        motePositions[i * 3] = (Math.random() - 0.5) * 32;
+        motePositions[i * 3 + 1] = 0.5 + Math.random() * 12;
+        motePositions[i * 3 + 2] = -28 + Math.random() * 44;
+        moteSpeeds[i] = 0.25 + Math.random() * 0.55;
+      }
+      moteGeo.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
+      const moteMat = new THREE.PointsMaterial({
+        color: 0x9cf5e8,
+        map: cyanGlowTex,
+        size: 0.24,
+        transparent: true,
+        opacity: 0.68,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const spiritMotes = new THREE.Points(moteGeo, moteMat);
+      scene.add(spiritMotes);
+
+      // =========================================================================
+      // 10. SCENERY & WEATHER ATMOSPHERE PRESETS
+      // =========================================================================
+      const SCENERY_STYLES = {
+        riverbend: {
+          bg: 0x061318, fogColor: 0x0e242b, fogDensity: 0.032,
+          hemiSky: 0x457d8a, hemiGround: 0x091a1e, rimColor: 0x7ce8d8, rimInt: 2.2,
+          camPos: [0.6, 3.7, -11.8], lookAt: [0, 3.3, -20.5], weather: 'drizzle'
+        },
+        snow_ridge: {
+          bg: 0x0e1929, fogColor: 0x20354f, fogDensity: 0.044,
+          hemiSky: 0x9ed0f5, hemiGround: 0x1a2a3d, rimColor: 0xd9f2ff, rimInt: 2.8,
+          camPos: [-0.7, 4.1, -12.0], lookAt: [0, 3.9, -20.5], weather: 'blizzard'
+        },
+        tea_pavilion: {
+          bg: 0x140d07, fogColor: 0x26180c, fogDensity: 0.028,
+          hemiSky: 0x9c6028, hemiGround: 0x1c1108, rimColor: 0xe6a145, rimInt: 2.7,
+          camPos: [0.9, 4.0, -11.8], lookAt: [0, 4.0, -20.5], weather: 'normal'
+        },
+        wall_trail: {
+          bg: 0x070a14, fogColor: 0x12182b, fogDensity: 0.048,
+          hemiSky: 0x3b4d78, hemiGround: 0x090d1a, rimColor: 0x5c82d6, rimInt: 2.0,
+          camPos: [0, 3.6, -12.2], lookAt: [0, 4.1, -20.5], weather: 'normal'
+        },
+        bell_shrine: {
+          bg: 0x170c14, fogColor: 0x2b1520, fogDensity: 0.025,
+          hemiSky: 0xc8643b, hemiGround: 0x1c0d14, rimColor: 0xe6a145, rimInt: 2.8,
+          camPos: [0, 3.9, -11.8], lookAt: [0, 4.1, -20.5], weather: 'autumn'
+        },
+        ending_be: {
+          bg: 0x1c0508, fogColor: 0x360910, fogDensity: 0.045,
+          hemiSky: 0xc83e2b, hemiGround: 0x170407, rimColor: 0xff4938, rimInt: 3.2,
+          camPos: [0, 3.8, -12.5], lookAt: [0, 4.0, -22], weather: 'autumn'
+        },
+        ending_he: {
+          bg: 0x2e2129, fogColor: 0x573d47, fogDensity: 0.017,
+          hemiSky: 0xffc685, hemiGround: 0x33222b, rimColor: 0xffe4ad, rimInt: 3.5,
+          camPos: [0, 4.2, -13.0], lookAt: [0, 4.4, -23], weather: 'normal'
+        },
+        ending_te: {
+          bg: 0x0e1326, fogColor: 0x1b2547, fogDensity: 0.022,
+          hemiSky: 0x8ea8e6, hemiGround: 0x121830, rimColor: 0x7ce8d8, rimInt: 3.1,
+          camPos: [0.8, 4.0, -12.8], lookAt: [0, 4.2, -22], weather: 'normal'
+        },
+        ending_secret: {
+          bg: 0x120a24, fogColor: 0x241445, fogDensity: 0.02,
+          hemiSky: 0x7ce8d8, hemiGround: 0x1a0e33, rimColor: 0xe6a145, rimInt: 3.6,
+          camPos: [0, 4.4, -13.2], lookAt: [0, 4.6, -23], weather: 'autumn'
+        }
+      };
+
+      const targetAtmo = {
+        bg: new THREE.Color(0x060812),
+        fogColor: new THREE.Color(0x0a0e1d),
+        fogDensity: 0.026,
+        hemiSky: new THREE.Color(0x3a4b7a),
+        hemiGround: new THREE.Color(0x0c111d),
+        rimColor: new THREE.Color(0x6888d8),
+        rimInt: 1.45,
+        camPos: new THREE.Vector3(0, 3.85, -10.5),
+        lookAt: new THREE.Vector3(0, 3.65, -24)
+      };
+
+      function applyScenarioScenery(sceneryKey, yokaiKey = null) {
+        const s = SCENERY_STYLES[sceneryKey] || SCENERY_STYLES.bell_shrine;
+        targetAtmo.bg.setHex(s.bg);
+        targetAtmo.fogColor.setHex(s.fogColor);
+        targetAtmo.fogDensity = s.fogDensity;
+        targetAtmo.hemiSky.setHex(s.hemiSky);
+        targetAtmo.hemiGround.setHex(s.hemiGround);
+        targetAtmo.rimColor.setHex(s.rimColor);
+        targetAtmo.rimInt = s.rimInt;
+        targetAtmo.camPos.set(...s.camPos);
+        targetAtmo.lookAt.set(...s.lookAt);
+        state.weatherType = s.weather;
+
+        buildSetting3DProps(sceneryKey);
+        build3DYokaiSculpture(yokaiKey);
+
+        if (s.weather === 'blizzard') {
+          document.body.classList.add('blizzard-shake');
+          moteMat.map = snowFlakeTex;
+          moteMat.color.setHex(0xffffff);
+          moteMat.size = 0.36;
+          moteMat.opacity = 0.92;
+        } else if (s.weather === 'autumn') {
+          document.body.classList.remove('blizzard-shake');
+          moteMat.map = amberGlowTex;
+          moteMat.color.setHex(0xff9436);
+          moteMat.size = 0.3;
+          moteMat.opacity = 0.85;
+        } else if (s.weather === 'drizzle') {
+          document.body.classList.remove('blizzard-shake');
+          moteMat.map = cyanGlowTex;
+          moteMat.color.setHex(0x9ed8e8);
+          moteMat.size = 0.2;
+          moteMat.opacity = 0.72;
+        } else {
+          document.body.classList.remove('blizzard-shake');
+          moteMat.map = cyanGlowTex;
+          moteMat.color.setHex(0x9cf5e8);
+          moteMat.size = 0.24;
+          moteMat.opacity = 0.68;
+        }
+        moteMat.needsUpdate = true;
+      }
+
+      // =========================================================================
+      // 11. VISUAL NOVEL FLOW, CONDITIONAL TIMELINE, INVENTORY & EVIDENCE INSPECTION
+      // =========================================================================
+      function showToast(msg) {
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'px-4 py-2 rounded-full bg-[#0b0e1c]/95 text-[#f4efe6] border border-[#e6a145] shadow-xl ui-clean no-widow text-xs font-semibold tracking-wide text-center transition-opacity duration-500';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 400);
+        }, 2500);
+      }
+
+      function setTimelineVisibility(visible, yokaiKey = null) {
+        if (!visible || !yokaiKey || !YOKAI_CHRONICLE_DB[yokaiKey]) {
+          timelineDrawer.classList.remove('timeline-visible');
+          timelineDrawer.classList.add('timeline-hidden');
+          return;
+        }
+        const y = YOKAI_CHRONICLE_DB[yokaiKey];
+        document.getElementById('timeline-era-badge').textContent = y.era;
+        document.getElementById('timeline-spirit-kanji').textContent = y.kanji;
+        document.getElementById('timeline-spirit-name').textContent = y.name;
+        document.getElementById('timeline-spirit-desc').textContent = y.desc;
+
+        timelineDrawer.classList.remove('timeline-hidden');
+        timelineDrawer.classList.add('timeline-visible');
+      }
+
+      function renderInventorySlots() {
+        document.getElementById('inv-count').textContent = state.inventory.length;
+        const slotsEl = document.getElementById('inventory-slots');
+        slotsEl.innerHTML = Object.values(SECRET_TOOLS_DB).map(tool => {
+          const owned = state.inventory.includes(tool.id);
+          return `
+            <button type="button"
+              onclick="openInventoryModal('${owned ? tool.id : ''}')"
+              class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 flex items-center justify-center transition cursor-pointer
+                ${owned ? 'border-[#e6a145] bg-[#151d3b] shadow-[0_0_12px_rgba(230,161,69,0.45)] hover:scale-105' : 'border-[#f4efe6]/15 bg-[#090c18]/60 opacity-35'}"
+              title="${owned ? `${tool.name} — Click to Inspect` : 'Undiscovered Relic'}">
+              <div class="w-7 h-7">${TOOL_SVGS[tool.id]}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Centered Satchel & Ace Attorney-Style Evidence Inspection Modal
+      function openInventoryModal(preselectToolId = '') {
+        const modal = document.getElementById('inventory-modal');
+        document.getElementById('modal-inv-count').textContent = state.inventory.length;
+
+        if (preselectToolId && state.inventory.includes(preselectToolId)) {
+          state.selectedInspectToolId = preselectToolId;
+        } else if (!state.selectedInspectToolId && state.inventory.length > 0) {
+          state.selectedInspectToolId = state.inventory[0];
+        }
+
+        const grid = document.getElementById('modal-inventory-grid');
+        grid.innerHTML = Object.values(SECRET_TOOLS_DB).map(tool => {
+          const owned = state.inventory.includes(tool.id);
+          const isSelected = state.selectedInspectToolId === tool.id;
+          return `
+            <button type="button"
+              ${owned ? `onclick="selectInspectTool('${tool.id}')"` : 'disabled'}
+              class="p-2.5 rounded-2xl border-2 flex flex-col items-center justify-center gap-1 transition
+                ${!owned
+                  ? 'border-[#f4efe6]/10 bg-[#080b17] opacity-35 cursor-not-allowed'
+                  : isSelected
+                  ? 'border-[#7ce8d8] bg-[#19264d] shadow-[0_0_18px_rgba(124,232,216,0.5)] cursor-pointer'
+                  : 'border-[#e6a145]/45 bg-[#121833] hover:border-[#e6a145] cursor-pointer'}">
+              <div class="w-11 h-11 sm:w-12 sm:h-12">${TOOL_SVGS[tool.id]}</div>
+              <span class="ui-clean text-[11px] font-semibold text-center leading-tight line-clamp-1">
+                ${owned ? tool.name : 'Unknown'}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        renderEvidenceDetailPane();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function selectInspectTool(toolId) {
+        if (!state.inventory.includes(toolId)) return;
+        state.selectedInspectToolId = toolId;
+        AudioEngine.playDialogueTick();
+        openInventoryModal(toolId);
+      }
+
+      function renderEvidenceDetailPane() {
+        const tool = state.selectedInspectToolId ? SECRET_TOOLS_DB[state.selectedInspectToolId] : null;
+        const artBox = document.getElementById('inspect-item-art');
+        const nameEl = document.getElementById('inspect-item-name');
+        const tagEl = document.getElementById('inspect-item-tag');
+        const originEl = document.getElementById('inspect-item-origin');
+        const descEl = document.getElementById('inspect-item-desc');
+
+        if (!tool) {
+          artBox.innerHTML = `<span class="text-2xl text-[#f4efe6]/30">?</span>`;
+          nameEl.textContent = 'No Relic Selected';
+          tagEl.textContent = 'Satchel Empty';
+          originEl.textContent = 'Roam each 3D setting and examine glowing objects in the scenery.';
+          descEl.textContent = 'Collected relics appear here for detailed inspection before gifting them to the mountain spirits.';
+          return;
+        }
+
+        artBox.innerHTML = TOOL_SVGS[tool.id];
+        nameEl.textContent = tool.name;
+        tagEl.textContent = 'Collected Relic';
+        originEl.textContent = tool.origin;
+        descEl.textContent = `${tool.desc} (${tool.useHint})`;
+      }
+
+      function closeInventoryModal() {
+        const modal = document.getElementById('inventory-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      window.openInventoryModal = openInventoryModal;
+      window.selectInspectTool = selectInspectTool;
+
+      function collectSecretTool(toolId) {
+        const tool = SECRET_TOOLS_DB[toolId];
+        if (!tool || state.inventory.includes(toolId)) return;
+        state.inventory.push(toolId);
+        state.selectedInspectToolId = toolId;
+        propReticle.style.opacity = '0';
+        AudioEngine.playToolPickup(toolId);
+        showToast(`✦ Discovered ${tool.name} (${state.inventory.length}/5)`);
+        spawnInWorldToolProp(SCENARIOS[state.scenarioIdx]);
+        renderInventorySlots();
+        renderScenario();
+      }
+
+      function startStoryboard() {
+        AudioEngine.init();
+        state.mode = 'storyboard';
+        state.scenarioIdx = 0;
+        state.lineIdx = 0;
+        state.choiceResolved = false;
+        state.questionMode = false;
+        state.askedQuestionIdx = null;
+        state.lastOutcome = '';
+        state.spiritBond = 0;
+        state.friction = 0;
+        state.inventory = [];
+        state.selectedInspectToolId = null;
+        state.activeEnding = null;
+        state.dialogueCollapsed = false;
+        state.moveOffset.set(0, 0, 0);
+
+        entranceOverlay.style.opacity = '0';
+        entranceOverlay.style.display = 'none';
+        insideOverlay.style.opacity = '0';
+        insideOverlay.classList.add('hidden');
+        insideOverlay.classList.remove('flex');
+        centeredEndingScreen.classList.add('hidden');
+        centeredEndingScreen.classList.remove('flex');
+
+        vnGameplayLayer.classList.remove('hidden');
+        vnGameplayLayer.classList.add('flex');
+        vnGameplayLayer.style.opacity = '1';
+
+        inventorySatchel.classList.remove('hidden');
+        inventorySatchel.classList.add('flex');
+        inventorySatchel.style.opacity = '1';
+
+        document.getElementById('vn-dialogue-wrapper').classList.remove('hidden');
+        document.getElementById('btn-toggle-dialogue-collapse').textContent = '▾ Hide Scroll to Roam';
+
+        renderInventorySlots();
+        renderScenario();
+      }
+
+      function renderScenario() {
+        const sc = SCENARIOS[state.scenarioIdx];
+        if (!sc) return;
+
+        // If an ending is active, display the prominent CENTERED Ending Screen
+        if (state.activeEnding) {
+          const end = state.activeEnding;
+          applyScenarioScenery(end.sceneryKey, end.code === 'SECRET' ? 'kitsune' : null);
+          spawnInWorldToolProp(null);
+          setTimelineVisibility(false);
+
+          vnGameplayLayer.classList.add('hidden');
+          vnGameplayLayer.classList.remove('flex');
+
+          document.getElementById('ending-center-badge').textContent = end.fullLabel;
+          document.getElementById('ending-center-kanji').textContent = end.kanji;
+          document.getElementById('ending-center-title').textContent = `${end.fullLabel}: ${end.title}`;
+          document.getElementById('ending-center-beat').textContent = end.finaleBeat;
+          document.getElementById('ending-center-stamp-notice').textContent =
+            `${end.stampTitle} (${end.stampTag}) permanently stamped in your Yōkai Journal!`;
+          document.getElementById('ending-center-stamps-count').textContent = state.unlockedStamps.length;
+
+          centeredEndingScreen.classList.remove('hidden');
+          centeredEndingScreen.classList.add('flex');
+          return;
+        }
+
+        centeredEndingScreen.classList.add('hidden');
+        centeredEndingScreen.classList.remove('flex');
+
+        applyScenarioScenery(sc.sceneryKey, sc.yokaiKey);
+        spawnInWorldToolProp(sc);
+        AudioEngine.setSceneAudio(sc.bgmTheme);
+
+        document.getElementById('vn-scenery-icon').textContent = sc.sceneryIcon;
+        document.getElementById('vn-scenery-label').textContent = sc.sceneryLabel;
+        document.getElementById('vn-chapter-progress').textContent = `Scene ${state.scenarioIdx + 1} / ${SCENARIOS.length}`;
+        document.getElementById('hud-scene-subtitle').textContent = `${sc.sceneryLabel} • Relics: ${state.inventory.length}/5`;
+
+        // Conditional Left-Side Bamboo Timeline: visible ONLY while actively encountering a spirit!
+        if (!state.choiceResolved) {
+          setTimelineVisibility(true, sc.yokaiKey);
+        } else {
+          setTimelineVisibility(false);
+        }
+
+        // Scenery Interactive Action Button
+        const btnAction = document.getElementById('btn-scenery-action');
+        if (sc.actionLabel) {
+          btnAction.textContent = sc.actionLabel;
+          btnAction.classList.remove('hidden');
+        } else {
+          btnAction.classList.add('hidden');
+        }
+
+        // Dialogue Box Content
+        document.getElementById('vn-speaker-kanji').textContent = sc.speakerKanji;
+        document.getElementById('vn-speaker-name').textContent = sc.speakerName;
+        document.getElementById('vn-affinity-badge').textContent = `Bond: ${state.spiritBond} • Friction: ${state.friction}`;
+        document.getElementById('vn-beat-counter').textContent = `${state.lineIdx + 1} / ${sc.lines.length}`;
+
+        const dialogueEl = document.getElementById('vn-dialogue-text');
+        if (state.questionMode && state.askedQuestionIdx !== null && sc.questions[state.askedQuestionIdx]) {
+          dialogueEl.textContent = sc.questions[state.askedQuestionIdx].reply;
+        } else {
+          dialogueEl.textContent = sc.lines[state.lineIdx];
+        }
+
+        // Question Sub-Panel
+        const questionPanel = document.getElementById('vn-question-panel');
+        const questionBtns = document.getElementById('vn-question-buttons');
+        if (state.questionMode && !state.choiceResolved) {
+          questionPanel.classList.remove('hidden');
+          questionBtns.innerHTML = (sc.questions || []).map((q, qIdx) => `
+            <button type="button" data-q-idx="${qIdx}"
+              class="vn-ask-q-btn ui-clean text-left text-xs sm:text-sm font-semibold px-3.5 py-2.5 rounded-xl border transition cursor-pointer
+                ${state.askedQuestionIdx === qIdx
+                  ? 'bg-[#1c2b4f] border-[#7ce8d8] text-[#7ce8d8]'
+                  : 'bg-[#090d1c] hover:bg-[#182242] border-[#f4efe6]/20 text-[#f4efe6]'}">
+              “${q.prompt}”
+            </button>
+          `).join('');
+
+          document.querySelectorAll('.vn-ask-q-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              AudioEngine.playDialogueTick();
+              state.askedQuestionIdx = Number(btn.dataset.qIdx);
+              renderScenario();
+            });
+          });
+        } else {
+          questionPanel.classList.add('hidden');
+        }
+
+        const outcomeBox = document.getElementById('vn-outcome-box');
+        const actionsArea = document.getElementById('vn-actions-area');
+
+        if (state.choiceResolved) {
+          outcomeBox.classList.remove('hidden');
+          document.getElementById('vn-outcome-text').textContent = state.lastOutcome;
+          actionsArea.innerHTML = `
+            <button type="button" id="btn-next-scenario"
+              class="ui-clean font-bold text-sm px-6 py-3 rounded-xl bg-[#c83e2b] hover:bg-[#e04833] text-[#f4efe6] border-2 border-[#e6a145] shadow-lg cursor-pointer transition">
+              Walk Forward Along the Mountain Path ▸
+            </button>
+          `;
+          document.getElementById('btn-next-scenario').addEventListener('click', () => {
+            if (state.scenarioIdx < SCENARIOS.length - 1) {
+              state.scenarioIdx++;
+              state.lineIdx = 0;
+              state.choiceResolved = false;
+              state.questionMode = false;
+              state.askedQuestionIdx = null;
+              state.lastOutcome = '';
+              state.moveOffset.set(0, 0, 0);
+              renderScenario();
+            }
+          });
+        } else {
+          outcomeBox.classList.add('hidden');
+          if (state.lineIdx < sc.lines.length - 1) {
+            actionsArea.innerHTML = `
+              <button type="button" id="btn-advance-beat"
+                class="ui-clean font-bold text-sm px-6 py-3 rounded-xl bg-[#c83e2b] hover:bg-[#e04833] text-[#f4efe6] border border-[#e6a145]/70 shadow-lg cursor-pointer transition">
+                Continue ▸
+              </button>
+              <button type="button" id="btn-open-questions-early"
+                class="ui-clean font-semibold text-sm px-4 py-3 rounded-xl bg-[#121a36] hover:bg-[#1c2852] text-[#7ce8d8] border border-[#7ce8d8]/50 cursor-pointer transition">
+                💬 Ask a Question
+              </button>
+            `;
+            document.getElementById('btn-advance-beat').addEventListener('click', () => {
+              AudioEngine.playDialogueTick();
+              state.lineIdx++;
+              AudioEngine.playEncounterSFX(state.scenarioIdx);
+              renderScenario();
+            });
+            document.getElementById('btn-open-questions-early').addEventListener('click', () => {
+              AudioEngine.playDialogueTick();
+              state.lineIdx = sc.lines.length - 1;
+              state.questionMode = true;
+              state.askedQuestionIdx = 0;
+              renderScenario();
+            });
+          } else {
+            // Clean, High-Contrast Sans-Serif Choices + "Ask a Question" Branch
+            const choicesHtml = sc.choices.map((ch, idx) => {
+              const hasRequiredTool = !ch.requiresTool || state.inventory.includes(ch.requiresTool);
+              if (!hasRequiredTool) {
+                return `
+                  <button type="button" disabled
+                    class="ui-clean no-widow text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl bg-[#0b0e1c]/75 text-[#f4efe6]/45 border border-[#f4efe6]/15 cursor-not-allowed">
+                    🔒 Hidden Relic Required
+                  </button>
+                `;
+              }
+              return `
+                <button type="button" data-choice-idx="${idx}"
+                  class="vn-choice-btn ui-clean no-widow font-bold text-xs sm:text-sm px-4 py-3 rounded-xl border-2 transition cursor-pointer shadow-md
+                    ${ch.requiresTool
+                      ? 'bg-[#132930] hover:bg-[#1d424d] text-[#7ce8d8] border-[#7ce8d8]/80'
+                      : 'bg-[#141a33] hover:bg-[#c83e2b] text-[#f4efe6] border-[#e6a145]/65'}">
+                  ${ch.label}
+                </button>
+              `;
+            }).join('');
+
+            const askBtnHtml = !state.questionMode
+              ? `<button type="button" id="btn-toggle-questions"
+                  class="ui-clean font-semibold text-xs sm:text-sm px-4 py-3 rounded-xl bg-[#101833] hover:bg-[#1a2752] text-[#7ce8d8] border border-[#7ce8d8]/55 cursor-pointer transition">
+                  💬 Ask a Question
+                </button>`
+              : '';
+
+            actionsArea.innerHTML = choicesHtml + askBtnHtml;
+
+            document.querySelectorAll('.vn-choice-btn').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const cIdx = Number(btn.dataset.choiceIdx);
+                resolveChoice(cIdx);
+              });
+            });
+
+            const toggleQBtn = document.getElementById('btn-toggle-questions');
+            if (toggleQBtn) {
+              toggleQBtn.addEventListener('click', () => {
+                AudioEngine.playDialogueTick();
+                state.questionMode = true;
+                state.askedQuestionIdx = 0;
+                renderScenario();
+              });
+            }
+          }
+        }
+      }
+
+      function resolveChoice(choiceIdx) {
+        const sc = SCENARIOS[state.scenarioIdx];
+        if (!sc || state.choiceResolved) return;
+        const ch = sc.choices[choiceIdx];
+        if (!ch) return;
+
+        AudioEngine.playDialogueTick();
+        state.spiritBond += ch.bond || 0;
+        state.friction += ch.friction || 0;
+        state.lastOutcome = ch.outcome;
+        state.choiceResolved = true;
+        state.questionMode = false;
+
+        // Retract left-side Bamboo Timeline once the encounter resolves
+        setTimelineVisibility(false);
+
+        if (ch.isFinale) {
+          evaluateOverallEnding(Boolean(ch.giftedCompass));
+          return;
+        }
+
+        renderScenario();
+      }
+
+      function evaluateOverallEnding(giftedCompassAtEnd) {
+        let endingCode = 'BAD';
+
+        if (state.inventory.length === 5 && state.spiritBond >= 5 && giftedCompassAtEnd) {
+          endingCode = 'SECRET';
+        } else if (state.friction === 0 && state.spiritBond >= 4) {
+          endingCode = 'TRUE';
+        } else if (state.friction <= 1 && state.spiritBond >= 2) {
+          endingCode = 'HAPPY';
+        } else {
+          endingCode = 'BAD';
+        }
+
+        const endingObj = ENDINGS_ARCHIVE.find(e => e.code === endingCode) || ENDINGS_ARCHIVE[0];
+        state.activeEnding = endingObj;
+
+        if (!state.unlockedStamps.includes(endingCode)) {
+          state.unlockedStamps.push(endingCode);
+        }
+        const fullStampHeader = `${endingObj.fullLabel}: ${endingObj.title}`;
+        if (!state.journalNotes.includes(fullStampHeader)) {
+          state.journalNotes = `${state.journalNotes.trim()}\n• [${endingObj.stampTitle}] ${fullStampHeader} — ${endingObj.journalEntry}\n`;
+        }
+        persistJournal();
+        updateHudStampsCount();
+        AudioEngine.playEndingMusic(endingCode);
+        renderScenario();
+      }
+
+      function updateHudStampsCount() {
+        document.getElementById('hud-stamps-count').textContent = state.unlockedStamps.length;
+      }
+
+      function openJournalModal() {
+        const modal = document.getElementById('journal-modal');
+        document.getElementById('journal-custom-notes').value = state.journalNotes;
+        document.getElementById('journal-endings-count').textContent = state.unlockedStamps.length;
+
+        // Full Ending Names (Happy Ending, Bad Ending, True Ending, Secret Ending — zero abbreviations!)
+        document.getElementById('journal-endings-grid').innerHTML = ENDINGS_ARCHIVE.map(end => {
+          const unlocked = state.unlockedStamps.includes(end.code);
+          return `
+            <div class="p-3.5 rounded-xl border-2 ${unlocked ? 'border-[#c83e2b] bg-[#faf6ee] shadow-md' : 'border-[#141418]/15 bg-[#e3dac8] opacity-65'}">
+              <div class="flex items-center justify-between mb-1">
+                <span class="ui-clean text-xs font-bold uppercase tracking-wide ${unlocked ? 'text-[#c83e2b]' : 'text-[#141418]/55'}">
+                  ${unlocked ? `${end.stampTitle} (${end.stampTag})` : `${end.stampTitle} • Sealed`}
+                </span>
+                <span class="font-bold text-sm text-[#c83e2b]">${unlocked ? end.kanji : '封'}</span>
+              </div>
+              <div class="ui-clean font-bold text-sm text-[#141418] mb-1">
+                ${unlocked ? `${end.fullLabel}: ${end.title}` : `${end.fullLabel}: Unwritten Fate`}
+              </div>
+              <p class="narrative-font no-widow font-bold text-sm text-[#141418]/90 leading-snug">
+                ${unlocked ? end.journalEntry : 'Complete the 5-spirit mountain journey to stamp this ending.'}
+              </p>
+            </div>
+          `;
+        }).join('');
+
+        const toolsHtml = Object.values(SECRET_TOOLS_DB).map(tool => {
+          const owned = state.inventory.includes(tool.id);
+          return `
+            <div class="p-3 rounded-xl border border-[#141418]/20 ${owned ? 'bg-[#faf6ee]' : 'bg-[#e3dac8] opacity-65'} flex items-center gap-3">
+              <div class="w-9 h-9 shrink-0">${TOOL_SVGS[tool.id]}</div>
+              <div>
+                <div class="ui-clean font-bold text-xs text-[#141418]">${owned ? tool.name : 'Undiscovered Relic'}</div>
+                <p class="narrative-font no-widow font-bold text-xs text-[#141418]/85">${owned ? tool.desc : 'Explore the 3D clearings to uncover this hidden object.'}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('journal-entries-grid').innerHTML = toolsHtml;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeJournalModal() {
+        const modal = document.getElementById('journal-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      window.closeJournalModal = closeJournalModal;
+      window.showToast = showToast;
+
+      document.getElementById('btn-save-journal-notes').addEventListener('click', () => {
+        state.journalNotes = document.getElementById('journal-custom-notes').value;
+        persistJournal();
+        showToast('✍ Field Journal notes saved!');
+      });
+
+      document.getElementById('btn-close-questions').addEventListener('click', () => {
+        AudioEngine.playDialogueTick();
+        state.questionMode = false;
+        renderScenario();
+      });
+
+      document.getElementById('btn-open-inventory-modal').addEventListener('click', () => {
+        AudioEngine.playDialogueTick();
+        openInventoryModal();
+      });
+
+      document.getElementById('btn-close-inventory-modal').addEventListener('click', closeInventoryModal);
+
+      document.getElementById('btn-scenery-action').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const sc = SCENARIOS[state.scenarioIdx];
+        if (!sc || !sc.actionResult) return;
+        AudioEngine.playEncounterSFX(state.scenarioIdx);
+        showToast(sc.actionResult);
+      });
+
+      document.getElementById('btn-toggle-dialogue-collapse').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wrapper = document.getElementById('vn-dialogue-wrapper');
+        state.dialogueCollapsed = !state.dialogueCollapsed;
+        if (state.dialogueCollapsed) {
+          wrapper.classList.add('hidden');
+          e.currentTarget.textContent = '▴ Expand Scroll';
+        } else {
+          wrapper.classList.remove('hidden');
+          e.currentTarget.textContent = '▾ Hide Scroll to Roam';
+        }
+      });
+
+      document.getElementById('btn-center-ending-home').addEventListener('click', resetToEntrance);
+      document.getElementById('btn-center-ending-journal').addEventListener('click', openJournalModal);
+
+      // =========================================================================
+      // 12. ENTRANCE WALKTHROUGH, IN-WORLD PROP CLICK/PROXIMITY & UI LISTENERS
+      // =========================================================================
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+
+      function updateHoverDetection(clientX, clientY) {
+        pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+
+        if (state.mode === 'idle') {
+          propReticle.style.opacity = '0';
+          const hits = raycaster.intersectObject(toriiHitbox);
+          if (hits.length > 0) {
+            toriiReticle.style.left = `${clientX}px`;
+            toriiReticle.style.top = `${clientY}px`;
+            toriiReticle.style.opacity = '1';
+          } else {
+            toriiReticle.style.opacity = '0';
+          }
+          return;
+        }
+
+        toriiReticle.style.opacity = '0';
+
+        if (state.mode === 'storyboard' && activePropHitbox) {
+          const propHits = raycaster.intersectObject(activePropHitbox);
+          if (propHits.length > 0) {
+            propReticle.style.left = `${clientX}px`;
+            propReticle.style.top = `${clientY}px`;
+            propReticle.style.opacity = '1';
+          } else {
+            propReticle.style.opacity = '0';
+          }
+        } else {
+          propReticle.style.opacity = '0';
+        }
+      }
+
+      function triggerWalkThroughGate() {
+        if (state.mode !== 'idle' && state.mode !== 'freelook') return;
+        AudioEngine.init();
+        AudioEngine.setSceneAudio('shrine');
+        AudioEngine.playEncounterSFX(4);
+
+        freeLookDot.classList.replace('bg-[#7ce8d8]', 'bg-[#f4efe6]/40');
+        state.mode = 'walking';
+        state.walkProgress = 0;
+        toriiReticle.style.opacity = '0';
+
+        entranceOverlay.style.opacity = '0';
+        entranceOverlay.style.transform = 'scale(1.04)';
+        setTimeout(() => {
+          if (state.mode !== 'idle') entranceOverlay.style.display = 'none';
+        }, 600);
+      }
+
+      function resetToEntrance() {
+        state.mode = 'idle';
+        state.walkProgress = 0;
+        state.orbitYaw = 0;
+        state.orbitPitch = 0.04;
+        state.orbitDist = 15.5;
+        state.moveOffset.set(0, 0, 0);
+        state.activeEnding = null;
+        document.body.classList.remove('blizzard-shake');
+        setTimelineVisibility(false);
+
+        portalFlash.style.opacity = '0';
+        insideOverlay.style.opacity = '0';
+        insideOverlay.classList.add('hidden');
+        insideOverlay.classList.remove('flex');
+
+        vnGameplayLayer.classList.add('hidden');
+        vnGameplayLayer.classList.remove('flex');
+        centeredEndingScreen.classList.add('hidden');
+        centeredEndingScreen.classList.remove('flex');
+        inventorySatchel.classList.add('hidden');
+        inventorySatchel.classList.remove('flex');
+
+        while (dynamicSettingGroup.children.length > 0) {
+          dynamicSettingGroup.remove(dynamicSettingGroup.children[0]);
+        }
+        while (yokaiStageGroup.children.length > 0) {
+          yokaiStageGroup.remove(yokaiStageGroup.children[0]);
+        }
+        while (propWorldGroup.children.length > 0) {
+          propWorldGroup.remove(propWorldGroup.children[0]);
+        }
+        activePropMesh = null;
+        activePropHitbox = null;
+
+        document.getElementById('hud-scene-subtitle').textContent = 'Use Arrow Keys / WASD to roam • Click shrine to enter';
+
+        entranceOverlay.style.display = 'flex';
+        requestAnimationFrame(() => {
+          entranceOverlay.style.opacity = '1';
+          entranceOverlay.style.transform = 'scale(1)';
+        });
+
+        freeLookDot.classList.replace('bg-[#7ce8d8]', 'bg-[#f4efe6]/40');
+      }
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+        state.keysPressed[e.key.toLowerCase()] = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        state.keysPressed[e.key.toLowerCase()] = false;
+      });
+
+      document.querySelectorAll('.dpad-btn').forEach(btn => {
+        const dir = btn.dataset.dir;
+        const setDir = (val) => {
+          if (dir === 'up') state.keysPressed['arrowup'] = val;
+          if (dir === 'down') state.keysPressed['arrowdown'] = val;
+          if (dir === 'left') state.keysPressed['arrowleft'] = val;
+          if (dir === 'right') state.keysPressed['arrowright'] = val;
+        };
+        btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); setDir(true); });
+        btn.addEventListener('pointerup', (e) => { e.stopPropagation(); setDir(false); });
+        btn.addEventListener('pointerleave', () => setDir(false));
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        state.targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        state.targetMouseY = (e.clientY / window.innerHeight) * 2 - 1;
+
+        if (state.mode === 'freelook' && state.isDragging) {
+          const dx = e.clientX - state.dragStartX;
+          const dy = e.clientY - state.dragStartY;
+          state.dragStartX = e.clientX;
+          state.dragStartY = e.clientY;
+          state.orbitYaw -= dx * 0.0055;
+          state.orbitPitch = Math.max(-0.25, Math.min(0.55, state.orbitPitch + dy * 0.0045));
+        } else {
+          updateHoverDetection(e.clientX, e.clientY);
+        }
+      });
+
+      container.addEventListener('pointerdown', (e) => {
+        AudioEngine.init();
+        if (state.mode === 'freelook') {
+          state.isDragging = true;
+          state.dragStartX = e.clientX;
+          state.dragStartY = e.clientY;
+          container.style.cursor = 'grabbing';
+          return;
+        }
+        if (state.mode === 'idle') {
+          triggerWalkThroughGate();
+          return;
+        }
+        if (state.mode === 'storyboard' && activePropHitbox) {
+          pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+          pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          const propHits = raycaster.intersectObject(activePropHitbox);
+          if (propHits.length > 0 && activePropHitbox.userData.toolId) {
+            collectSecretTool(activePropHitbox.userData.toolId);
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        state.isDragging = false;
+        container.style.cursor = state.mode === 'freelook' ? 'grab' : 'pointer';
+      });
+
+      container.addEventListener('wheel', (e) => {
+        if (state.mode === 'freelook') {
+          state.orbitDist = Math.max(5.5, Math.min(24, state.orbitDist + e.deltaY * 0.01));
+        }
+      }, { passive: true });
+
+      btnStepInside.addEventListener('click', (e) => {
+        e.stopPropagation();
+        triggerWalkThroughGate();
+      });
+
+      btnReplayWalk.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetToEntrance();
+      });
+
+      btnBeginStory.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startStoryboard();
+      });
+
+      btnAudioToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isMuted = AudioEngine.toggleMute();
+        document.getElementById('audio-icon').textContent = isMuted ? '🔇' : '🔊';
+        document.getElementById('audio-label').textContent = isMuted ? 'Muted' : 'Audio On';
+      });
+
+      btnOpenJournal.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openJournalModal();
+      });
+
+      btnFreeLook.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.mode === 'freelook') {
+          resetToEntrance();
+        } else {
+          state.mode = 'freelook';
+          toriiReticle.style.opacity = '0';
+          container.style.cursor = 'grab';
+          freeLookDot.classList.replace('bg-[#f4efe6]/40', 'bg-[#7ce8d8]');
+        }
+      });
+
+      btnToggleHud.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.hudHidden = true;
+        topHud.style.opacity = '0';
+        topHud.style.pointerEvents = 'none';
+        entranceOverlay.style.opacity = '0';
+        insideOverlay.style.opacity = '0';
+        vnGameplayLayer.style.opacity = '0';
+        inventorySatchel.style.opacity = '0';
+        btnRestoreHud.classList.remove('hidden');
+      });
+
+      btnRestoreHud.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.hudHidden = false;
+        topHud.style.opacity = '1';
+        topHud.style.pointerEvents = 'auto';
+        entranceOverlay.style.opacity = '1';
+        insideOverlay.style.opacity = '1';
+        vnGameplayLayer.style.opacity = '1';
+        inventorySatchel.style.opacity = '1';
+        btnRestoreHud.classList.add('hidden');
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // =========================================================================
+      // 13. MAIN 3D ANIMATION LOOP (ANIMATE YŌKAI + PROXIMITY RELIC COLLECTION)
+      // =========================================================================
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.getElapsedTime();
+
+        state.mouseX += (state.targetMouseX - state.mouseX) * 0.06;
+        state.mouseY += (state.targetMouseY - state.mouseY) * 0.06;
+
+        // Smoothly interpolate atmosphere per scenario
+        if (state.mode === 'storyboard') {
+          scene.background.lerp(targetAtmo.bg, 0.045);
+          scene.fog.color.lerp(targetAtmo.fogColor, 0.045);
+          scene.fog.density += (targetAtmo.fogDensity - scene.fog.density) * 0.045;
+          hemiLight.color.lerp(targetAtmo.hemiSky, 0.045);
+          hemiLight.groundColor.lerp(targetAtmo.hemiGround, 0.045);
+          backRimLight.color.lerp(targetAtmo.rimColor, 0.045);
+          backRimLight.intensity += (targetAtmo.rimInt - backRimLight.intensity) * 0.045;
+        } else {
+          scene.background.lerp(new THREE.Color(0x060812), 0.05);
+          scene.fog.color.lerp(new THREE.Color(0x0a0e1d), 0.05);
+          scene.fog.density += (0.026 - scene.fog.density) * 0.05;
+        }
+
+        // Subtle Organic 3D Yōkai Idle Motion
+        if (activeYokaiRig) {
+          if (activeYokaiRig.type === 'kappa') {
+            activeYokaiRig.root.position.y = Math.sin(elapsed * 2.4) * 0.06;
+            activeYokaiRig.head.rotation.y = Math.sin(elapsed * 1.4) * 0.14;
+          } else if (activeYokaiRig.type === 'yukionna') {
+            activeYokaiRig.root.position.y = 0.25 + Math.sin(elapsed * 1.8) * 0.16;
+            activeYokaiRig.root.position.x = Math.sin(elapsed * 1.1) * 0.22;
+            activeYokaiRig.leftSleeve.rotation.z = 0.45 + Math.sin(elapsed * 2.2) * 0.12;
+            activeYokaiRig.rightSleeve.rotation.z = -0.45 - Math.sin(elapsed * 2.2) * 0.12;
+          } else if (activeYokaiRig.type === 'rokurokubi') {
+            activeYokaiRig.head.position.x = 0.65 + Math.sin(elapsed * 1.6) * 0.18;
+            activeYokaiRig.head.position.y = 2.48 + Math.cos(elapsed * 1.9) * 0.12;
+          } else if (activeYokaiRig.type === 'nurikabe') {
+            activeYokaiRig.root.position.x = Math.sin(elapsed * 14.0) * 0.015;
+            const pulse = 0.85 + Math.sin(elapsed * 3.0) * 0.15;
+            activeYokaiRig.leftEye.scale.y = 0.65 * pulse;
+            activeYokaiRig.rightEye.scale.y = 0.65 * pulse;
+          } else if (activeYokaiRig.type === 'kitsune') {
+            activeYokaiRig.tailGroup.rotation.z = Math.sin(elapsed * 1.7) * 0.09;
+            activeYokaiRig.head.rotation.y = Math.sin(elapsed * 1.3) * 0.12;
+          }
+        }
+
+        // Animate In-World Relic & Check Walk-Up Proximity Collection (Minecraft-Style Roaming)
+        if (activePropMesh && activePropHitbox) {
+          activePropMesh.children[0].rotation.y += dt * 1.8;
+          activePropMesh.children[0].position.y = Math.sin(elapsed * 3.2) * 0.08;
+
+          const distToProp = camera.position.distanceTo(activePropMesh.position);
+          if (distToProp < 5.6 && activePropHitbox.userData.toolId) {
+            collectSecretTool(activePropHitbox.userData.toolId);
+          }
+        }
+
+        // Lantern Flicker
+        for (let i = 0; i < lanterns.length; i++) {
+          const l = lanterns[i];
+          const flicker = Math.sin(elapsed * 7.5 + l.phase) * 0.14 + Math.sin(elapsed * 16.2 + l.phase * 2.1) * 0.07;
+          l.light.intensity = l.baseIntensity + flicker;
+          const s = 2.25 + flicker * 0.65;
+          l.sprite.scale.set(s, s, 1);
+        }
+
+        // Weather Particles
+        const mPos = spiritMotes.geometry.attributes.position.array;
+        const wType = state.weatherType;
+        for (let i = 0; i < moteCount; i++) {
+          if (wType === 'blizzard') {
+            mPos[i * 3] -= (4.2 + moteSpeeds[i] * 2.5) * dt;
+            mPos[i * 3 + 1] -= (2.6 + moteSpeeds[i] * 1.8) * dt;
+            if (mPos[i * 3] < -15) mPos[i * 3] = 15;
+            if (mPos[i * 3 + 1] < 0.2) mPos[i * 3 + 1] = 11.5;
+          } else if (wType === 'drizzle') {
+            mPos[i * 3 + 1] -= (5.2 + moteSpeeds[i] * 3.0) * dt;
+            if (mPos[i * 3 + 1] < 0.2) mPos[i * 3 + 1] = 11.5;
+          } else if (wType === 'autumn') {
+            mPos[i * 3] += Math.sin(elapsed * 1.4 + i) * 0.025;
+            mPos[i * 3 + 1] -= (0.9 + moteSpeeds[i] * 0.7) * dt;
+            if (mPos[i * 3 + 1] < 0.2) mPos[i * 3 + 1] = 11.5;
+          } else {
+            mPos[i * 3 + 1] += moteSpeeds[i] * dt;
+            mPos[i * 3] += Math.sin(elapsed * 0.7 + i) * 0.004;
+            if (mPos[i * 3 + 1] > 10.5) mPos[i * 3 + 1] = 0.4;
+          }
+        }
+        spiritMotes.geometry.attributes.position.needsUpdate = true;
+
+        // Free Roam Movement (Arrow Keys / WASD / On-Screen D-Pad)
+        const moveSpeed = 4.6 * dt;
+        if (state.keysPressed['arrowup'] || state.keysPressed['w']) state.moveOffset.z -= moveSpeed;
+        if (state.keysPressed['arrowdown'] || state.keysPressed['s']) state.moveOffset.z += moveSpeed;
+        if (state.keysPressed['arrowleft'] || state.keysPressed['a']) state.moveOffset.x -= moveSpeed;
+        if (state.keysPressed['arrowright'] || state.keysPressed['d']) state.moveOffset.x += moveSpeed;
+        state.moveOffset.x = THREE.MathUtils.clamp(state.moveOffset.x, -4.8, 4.8);
+        state.moveOffset.z = THREE.MathUtils.clamp(state.moveOffset.z, -6.2, 5.2);
+
+        if (state.mode === 'idle') {
+          camera.position.x = CAM_START.x + state.moveOffset.x + state.mouseX * 1.35;
+          camera.position.y = CAM_START.y - state.mouseY * 0.65 + Math.sin(elapsed * 1.1) * 0.08;
+          camera.position.z = CAM_START.z + state.moveOffset.z;
+          camera.lookAt(CAM_LOOK_START.x + state.moveOffset.x + state.mouseX * 0.8, CAM_LOOK_START.y - state.mouseY * 0.55, CAM_LOOK_START.z);
+        } else if (state.mode === 'walking') {
+          state.walkProgress = Math.min(1, state.walkProgress + dt / state.walkDuration);
+          const ease = easeInOutCubic(state.walkProgress);
+          const walkZ = THREE.MathUtils.lerp(15.5, -10.5, ease);
+          const walkY = THREE.MathUtils.lerp(2.35, 3.85, Math.min(1, ease * 1.35)) + Math.sin(ease * Math.PI * 18) * 0.06;
+          camera.position.set(state.mouseX * 0.35, walkY, walkZ);
+          camera.lookAt(state.mouseX * 0.45, THREE.MathUtils.lerp(4.4, 3.65, ease), walkZ - 12);
+
+          const gateDist = Math.abs(walkZ - -2.2);
+          portalFlash.style.opacity = gateDist < 2.2 ? ((1 - gateDist / 2.2) * 0.48).toFixed(2) : '0';
+
+          if (state.walkProgress >= 1) {
+            state.mode = 'inside';
+            state.moveOffset.set(0, 0, 0);
+            portalFlash.style.opacity = '0';
+            insideOverlay.classList.remove('hidden');
+            insideOverlay.classList.add('flex');
+            requestAnimationFrame(() => {
+              if (!state.hudHidden) insideOverlay.style.opacity = '1';
+            });
+          }
+        } else if (state.mode === 'inside') {
+          camera.position.x = state.moveOffset.x + Math.sin(elapsed * 0.6) * 0.35 + state.mouseX * 1.1;
+          camera.position.y = 3.85 - state.mouseY * 0.45;
+          camera.position.z = -10.5 + state.moveOffset.z;
+          camera.lookAt(state.moveOffset.x + state.mouseX * 0.9, 3.65 - state.mouseY * 0.45, -24);
+        } else if (state.mode === 'storyboard') {
+          const desiredX = targetAtmo.camPos.x + state.moveOffset.x + Math.sin(elapsed * 0.55) * 0.3 + state.mouseX * 0.85;
+          const desiredY = targetAtmo.camPos.y + Math.cos(elapsed * 0.8) * 0.1 - state.mouseY * 0.35;
+          const desiredZ = targetAtmo.camPos.z + state.moveOffset.z;
+          camera.position.x += (desiredX - camera.position.x) * 0.06;
+          camera.position.y += (desiredY - camera.position.y) * 0.06;
+          camera.position.z += (desiredZ - camera.position.z) * 0.06;
+          camera.lookAt(
+            targetAtmo.lookAt.x + state.moveOffset.x + state.mouseX * 0.8,
+            targetAtmo.lookAt.y - state.mouseY * 0.35,
+            targetAtmo.lookAt.z
+          );
+        } else if (state.mode === 'freelook') {
+          const targetCenter = new THREE.Vector3(state.moveOffset.x, 3.6, state.moveOffset.z);
+          camera.position.x = targetCenter.x + Math.sin(state.orbitYaw) * Math.cos(state.orbitPitch) * state.orbitDist;
+          camera.position.y = Math.max(1.2, targetCenter.y + Math.sin(state.orbitPitch) * state.orbitDist);
+          camera.position.z = targetCenter.z + Math.cos(state.orbitYaw) * Math.cos(state.orbitPitch) * state.orbitDist;
+          camera.lookAt(targetCenter);
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      window.onload = function () {
+        updateHudStampsCount();
+        animate();
+      };
+    })();
+  </script>
+</body>
+</html>
