@@ -4,34 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>A.I. FOR DESIGNERS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
-      /* Full expansion width to accommodate the longest project titles */
-      --panel-hover-width: 440px;
-      /* Tab height and numeral size */
-      --tab-height: 64px;
-      --tab-font-size: 2rem;
-    }
-
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
     body {
-      font-family: Fredoka, Arial, sans-serif;
+      font-family: 'Fredoka', Arial, sans-serif;
       min-height: 100vh;
       color: #222;
       background: linear-gradient(135deg, #fffefc 0%, #fff9f0 20%, #f9efe4 45%, #f2e6d8 70%, #f7f3ec 100%);
       overflow-x: hidden;
     }
 
-    /* Dissolving hero banner */
+    /* Dissolving hero banner — unchanged */
     .hero {
       position: relative;
       width: 100%;
       height: 320px;
       overflow: hidden;
+      z-index: 5;
+      pointer-events: none;
     }
     .hero img {
       width: 100%;
@@ -51,21 +48,34 @@
                   radial-gradient(circle at 75% 80%, rgba(255, 240, 180, .22), transparent 25%);
       pointer-events: none;
     }
+
+    /* Floating stars, dots & blocks distributed across the composition */
     .floating {
       position: fixed;
       color: #FFE566;
-      opacity: .7;
+      opacity: .72;
       z-index: 1;
       animation: float 18s linear infinite;
       font-size: 2rem;
       pointer-events: none;
+      text-shadow: 0 2px 10px rgba(255, 220, 90, 0.25);
     }
-    .f1 { left: 8%; }
-    .f2 { left: 30%; animation-duration: 22s; }
-    .f3 { left: 55%; animation-duration: 16s; }
-    .f4 { left: 82%; animation-duration: 20s; }
-    .f5 { left: 18%; animation-duration: 25s; }
-    .f6 { left: 70%; animation-duration: 14s; }
+    .f1  { left: 4%;  animation-duration: 19s; animation-delay: -2s;  font-size: 1.8rem; }
+    .f2  { left: 13%; animation-duration: 24s; animation-delay: -9s;  font-size: 1.5rem; }
+    .f3  { left: 22%; animation-duration: 17s; animation-delay: -5s;  font-size: 2.1rem; }
+    .f4  { left: 31%; animation-duration: 26s; animation-delay: -14s; font-size: 1.4rem; }
+    .f5  { left: 39%; animation-duration: 21s; animation-delay: -7s;  font-size: 1.9rem; }
+    .f6  { left: 47%; animation-duration: 15s; animation-delay: -11s; font-size: 1.6rem; }
+    .f7  { left: 55%; animation-duration: 23s; animation-delay: -3s;  font-size: 2.2rem; }
+    .f8  { left: 63%; animation-duration: 18s; animation-delay: -16s; font-size: 1.5rem; }
+    .f9  { left: 71%; animation-duration: 25s; animation-delay: -8s;  font-size: 1.85rem; }
+    .f10 { left: 79%; animation-duration: 16s; animation-delay: -12s; font-size: 2.0rem; }
+    .f11 { left: 87%; animation-duration: 22s; animation-delay: -4s;  font-size: 1.45rem; }
+    .f12 { left: 94%; animation-duration: 20s; animation-delay: -15s; font-size: 1.95rem; }
+    .f13 { left: 17%; animation-duration: 28s; animation-delay: -19s; font-size: 1.35rem; opacity: .55; }
+    .f14 { left: 43%; animation-duration: 27s; animation-delay: -21s; font-size: 1.75rem; opacity: .6; }
+    .f15 { left: 67%; animation-duration: 29s; animation-delay: -10s; font-size: 1.4rem;  opacity: .58; }
+    .f16 { left: 91%; animation-duration: 24s; animation-delay: -17s; font-size: 1.65rem; opacity: .62; }
 
     @keyframes float {
       from { transform: translateY(110vh) rotate(0); }
@@ -76,33 +86,99 @@
       display: flex;
       min-height: calc(100vh - 320px);
       position: relative;
-      align-items: center;
-      gap: 3vw;
-      padding-bottom: 3rem;
+      align-items: stretch;
     }
+
+    /* Protected left header zone */
     .left {
-      flex: 1 1 28%;
-      min-width: 260px;
-      padding: 3vw 0 3vw 5vw;
+      flex: 0 0 340px;
+      padding: 3vw 2vw 3vw 5vw;
       display: flex;
       flex-direction: column;
       justify-content: center;
       position: relative;
-      z-index: 5;
+      z-index: 20;
+      pointer-events: auto;
     }
+
+    /* Crisp editorial kinetic reveal + subtle breathing letter-tracking (no bounce/bubble) */
     h1 {
       font-size: clamp(2.8rem, 4.5vw, 5rem);
-      line-height: .86;
+      line-height: .88;
       font-weight: 700;
+      letter-spacing: -0.02em;
     }
+    .title-line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.06em;
+    }
+    .title-word {
+      display: inline-block;
+      transform: translateY(110%);
+      opacity: 0;
+      animation:
+        editorialSlideUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+        editorialTrack 7s ease-in-out 1s infinite alternate;
+    }
+    .title-line:nth-child(2) .title-word {
+      animation-delay: 0.14s, 1.14s;
+    }
+    .title-accent {
+      position: relative;
+      display: inline-block;
+      background: linear-gradient(90deg, #222 0%, #222 42%, #7a6a58 50%, #222 58%, #222 100%);
+      background-size: 240% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: titleSheen 6.5s ease-in-out 1.2s infinite;
+    }
+
+    @keyframes editorialSlideUp {
+      0% {
+        transform: translateY(110%);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0%);
+        opacity: 1;
+      }
+    }
+
+    @keyframes editorialTrack {
+      0%   { letter-spacing: -0.02em; }
+      100% { letter-spacing: 0.025em; }
+    }
+
+    @keyframes titleSheen {
+      0%, 62% { background-position: 100% 0; }
+      85%, 100% { background-position: 0% 0; }
+    }
+
     .name {
       font-size: clamp(1.3rem, 1.6vw, 1.8rem);
-      margin-top: .4rem;
+      margin-top: .45rem;
       font-weight: 500;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeDriftIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
     }
     .meta {
       margin-top: 2.5rem;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeDriftIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.46s forwards;
     }
+
+    @keyframes fadeDriftIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     .course {
       font-size: 0.95rem;
       letter-spacing: .15em;
@@ -112,161 +188,170 @@
     .email {
       margin-top: .4rem;
     }
+    .email a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1.5px solid rgba(34, 34, 34, 0.3);
+      transition: border-color .25s ease;
+    }
+    .email a:hover {
+      border-color: #222;
+    }
 
-    /* Dual Column Layout */
+    /* Cloud Sky Field — strictly to the right of .left and below .hero */
     .right {
-      flex: 1 1 72%;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding-right: 2vw;
+      flex: 1 1 auto;
       position: relative;
-      z-index: 2;
-    }
-
-    /* Gap links directly to the hover width so Col 2 never hits Col 1 */
-    .columns-container {
-      display: flex;
-      gap: calc(var(--panel-hover-width) - 100px);
-      justify-content: flex-end;
-      align-items: flex-start;
-    }
-
-    .stack {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      position: relative;
-    }
-    .col-left-stack {
-      z-index: 20;
-    }
-    .col-right-stack {
+      min-height: max(760px, calc(100vh - 320px));
+      margin: 10px 2.5vw 2.5rem 1vw;
       z-index: 10;
     }
 
-    .tab {
-      width: 105px;
-      height: var(--tab-height);
+    .cloud-field {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: inherit;
+    }
+
+    /* Individual Drifting Cloud Project Pill */
+    .cloud-item {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px 10px 14px;
+      border-radius: 999px;
       text-decoration: none;
       color: #222;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      position: relative;
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 8px 24px rgba(160, 140, 115, 0.06);
+      cursor: pointer;
+      user-select: none;
+      will-change: transform;
+      transition:
+        background-color 0.35s ease,
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
     }
-    .tab:nth-child(even) {
-      margin-left: -35px;
-    }
-    .num {
-      font-size: var(--tab-font-size);
-      min-width: 105px;
-      text-align: center;
-      position: relative;
-      z-index: 5;
+
+    .cloud-num {
+      font-size: 1.45rem;
       font-weight: 700;
+      line-height: 1;
+      color: rgba(34, 34, 34, 0.72);
+      transition: color 0.3s ease, transform 0.3s ease;
     }
-    .panel {
-      position: absolute;
-      right: 0;
-      top: 0;
-      width: 0;
-      height: var(--tab-height);
-      transition: width .45s ease;
-      border-radius: 20px 0 0 20px;
-      pointer-events: none;
-    }
-    .label {
-      position: absolute;
-      right: 115px;
-      opacity: 0;
-      white-space: nowrap;
+
+    .cloud-label {
       font-size: 0.92rem;
       font-weight: 600;
-      transition: opacity .4s ease .1s;
-      z-index: 2;
-      pointer-events: none;
+      white-space: nowrap;
+      color: rgba(34, 34, 34, 0.62);
+      transition: color 0.3s ease;
     }
 
-    /* Hover panel expansion */
-    .tab:hover .panel {
-      width: var(--panel-hover-width);
-    }
-    .tab:hover .label {
-      opacity: 1;
+    /* Hover: cloud blooms into its signature pastel hue & highlights text */
+    .cloud-item:hover {
+      background: var(--cloud-color, #ffb8dc);
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 14px 32px rgba(90, 75, 60, 0.14);
+      z-index: 50 !important;
     }
 
-    /* Pastel colors (Items 1 to 26) */
-    .t1:hover .panel { background: #ffb8dc; }
-    .t2:hover .panel { background: #c7ebff; }
-    .t3:hover .panel { background: #d5fad8; }
-    .t4:hover .panel { background: #fff1ba; }
-    .t5:hover .panel { background: #ffd9c0; }
-    .t6:hover .panel { background: #eadcff; }
-    .t7:hover .panel { background: #ffc7c4; }
-    .t8:hover .panel { background: #d9f5e8; }
-    .t9:hover .panel { background: #ffe3cc; }
-    .t10:hover .panel { background: #fde2e4; }
-    .t11:hover .panel { background: #e0f2fe; }
-    .t12:hover .panel { background: #fef08a; }
-    .t13:hover .panel { background: #eed7fe; }
-    .t14:hover .panel { background: #cbf3f0; }
-    .t15:hover .panel { background: #fed7aa; }
-    .t16:hover .panel { background: #e9d5ff; }
-    .t17:hover .panel { background: #fbcfe8; }
-    .t18:hover .panel { background: #bae6fd; }
-    .t19:hover .panel { background: #d9f99d; }
-    .t20:hover .panel { background: #fef08a; }
-    .t21:hover .panel { background: #fbcfe8; }
-    .t22:hover .panel { background: #c7ebff; }
-    .t23:hover .panel { background: #d5fad8; }
-    .t24:hover .panel { background: #ffd9c0; }
-    .t25:hover .panel { background: #eadcff; }
-    .t26:hover .panel { background: #ffc7c4; }
+    .cloud-item:hover .cloud-num {
+      color: #111;
+      transform: scale(1.06);
+    }
 
-    @media (max-width: 1200px) {
+    .cloud-item:hover .cloud-label {
+      color: #111;
+    }
+
+    /* Signature pastel colors (Items 1 to 26) */
+    .t1  { --cloud-color: #ffb8dc; }
+    .t2  { --cloud-color: #c7ebff; }
+    .t3  { --cloud-color: #d5fad8; }
+    .t4  { --cloud-color: #fff1ba; }
+    .t5  { --cloud-color: #ffd9c0; }
+    .t6  { --cloud-color: #eadcff; }
+    .t7  { --cloud-color: #ffc7c4; }
+    .t8  { --cloud-color: #d9f5e8; }
+    .t9  { --cloud-color: #ffe3cc; }
+    .t10 { --cloud-color: #fde2e4; }
+    .t11 { --cloud-color: #e0f2fe; }
+    .t12 { --cloud-color: #fef08a; }
+    .t13 { --cloud-color: #eed7fe; }
+    .t14 { --cloud-color: #cbf3f0; }
+    .t15 { --cloud-color: #fed7aa; }
+    .t16 { --cloud-color: #e9d5ff; }
+    .t17 { --cloud-color: #fbcfe8; }
+    .t18 { --cloud-color: #bae6fd; }
+    .t19 { --cloud-color: #d9f99d; }
+    .t20 { --cloud-color: #fef08a; }
+    .t21 { --cloud-color: #fbcfe8; }
+    .t22 { --cloud-color: #c7ebff; }
+    .t23 { --cloud-color: #d5fad8; }
+    .t24 { --cloud-color: #ffd9c0; }
+    .t25 { --cloud-color: #eadcff; }
+    .t26 { --cloud-color: #ffc7c4; }
+
+    @media (max-width: 1024px) {
       .wrap {
         flex-direction: column;
-        align-items: stretch;
       }
       .left {
-        padding: 4vw 6vw 1vw;
+        flex: none;
+        width: 100%;
+        padding: 3vw 6vw 1.5rem;
       }
       .right {
-        width: 100%;
-        justify-content: center;
-        padding: 2rem 1rem;
-      }
-      :root {
-        --panel-hover-width: 380px;
-      }
-      .columns-container {
-        gap: calc(var(--panel-hover-width) - 100px);
+        width: calc(100% - 4vw);
+        margin: 0 2vw 2.5rem;
+        min-height: 860px;
       }
     }
 
-    @media (max-width: 768px) {
-      .columns-container {
-        flex-direction: column;
-        align-items: center;
-        gap: 0;
+    @media (max-width: 640px) {
+      .right {
+        min-height: 1120px;
       }
-      .tab:nth-child(even) {
-        margin-left: 0;
+      .cloud-item {
+        padding: 8px 14px 8px 11px;
+        gap: 8px;
       }
-      :root {
-        --panel-hover-width: 300px;
+      .cloud-num {
+        font-size: 1.15rem;
+      }
+      .cloud-label {
+        font-size: 0.82rem;
       }
     }
   </style>
 </head>
 <body>
+  <!-- Expanded floating geometric elements across the full composition -->
   <div class="floating f1">✦</div>
   <div class="floating f2">●</div>
   <div class="floating f3">■</div>
   <div class="floating f4">✦</div>
   <div class="floating f5">■</div>
   <div class="floating f6">●</div>
+  <div class="floating f7">✦</div>
+  <div class="floating f8">■</div>
+  <div class="floating f9">●</div>
+  <div class="floating f10">✦</div>
+  <div class="floating f11">■</div>
+  <div class="floating f12">●</div>
+  <div class="floating f13">✦</div>
+  <div class="floating f14">■</div>
+  <div class="floating f15">●</div>
+  <div class="floating f16">✦</div>
 
   <div class="hero">
     <img src="hero.jpg" alt="Hero Banner">
@@ -274,7 +359,10 @@
 
   <div class="wrap">
     <div class="left">
-      <h1>A.I. FOR<br>DESIGNERS</h1>
+      <h1>
+        <span class="title-line"><span class="title-word"><span class="title-accent">A.I. FOR</span></span></span>
+        <span class="title-line"><span class="title-word"><span class="title-accent">DESIGNERS</span></span></span>
+      </h1>
       <div class="name">— Elaine Chen</div>
       <div class="meta">
         <div class="course">ART 3041 · FALL 2026</div>
@@ -283,146 +371,244 @@
     </div>
 
     <div class="right">
-      <div class="columns-container">
-        <!-- COLUMN 1: Projects 01 - 13 -->
-        <div class="stack col-left-stack">
-          <a class="tab t1" href="#">
-            <div class="panel"></div>
-            <span class="label">Custom Instructions</span>
-            <span class="num">01</span>
-          </a>
-          <a class="tab t2" href="#">
-            <div class="panel"></div>
-            <span class="label">A Style Guide for Your AI</span>
-            <span class="num">02</span>
-          </a>
-          <a class="tab t3" href="design-a.html">
-            <div class="panel"></div>
-            <span class="label">Design a ___</span>
-            <span class="num">03</span>
-          </a>
-          <a class="tab t4" href="chairsequence.html">
-            <div class="panel"></div>
-            <span class="label">Chair Sequence</span>
-            <span class="num">04</span>
-          </a>
-          <a class="tab t5" href="commute.html">
-            <div class="panel"></div>
-            <span class="label">Commute Story</span>
-            <span class="num">05</span>
-          </a>
-          <a class="tab t6" href="poster.html">
-            <div class="panel"></div>
-            <span class="label">Concert Poster</span>
-            <span class="num">06</span>
-          </a>
-          <a class="tab t7" href="postergenerator.html">
-            <div class="panel"></div>
-            <span class="label">Poster Generator</span>
-            <span class="num">07</span>
-          </a>
-          <a class="tab t8" href="livestream_poster.html">
-            <div class="panel"></div>
-            <span class="label">Live Stream Website</span>
-            <span class="num">08</span>
-          </a>
-          <a class="tab t9" href="variable_type.html">
-            <div class="panel"></div>
-            <span class="label">Variable Type</span>
-            <span class="num">09</span>
-          </a>
-          <a class="tab t10" href="missionpatch.html">
-            <div class="panel"></div>
-            <span class="label">Mission Patch</span>
-            <span class="num">10</span>
-          </a>
-          <a class="tab t11" href="missionpatch_website.html">
-            <div class="panel"></div>
-            <span class="label">Mission Patch Website</span>
-            <span class="num">11</span>
-          </a>
-          <a class="tab t12" href="missionpatch_v2.html">
-            <div class="panel"></div>
-            <span class="label">Mission Patch Ver.2</span>
-            <span class="num">12</span>
-          </a>
-          <a class="tab t13" href="missionpatch_final.html">
-            <div class="panel"></div>
-            <span class="label">Mission Patch Ver.3</span>
-            <span class="num">13</span>
-          </a>
-        </div>
-
-        <!-- COLUMN 2: Projects 14 - 26 -->
-        <div class="stack col-right-stack">
-          <a class="tab t14" href="styleguide.html">
-            <div class="panel"></div>
-            <span class="label">Creative Director Pt. 1: Style Guide</span>
-            <span class="num">14</span>
-          </a>
-          <a class="tab t15" href="creativedirector_2.html">
-            <div class="panel"></div>
-            <span class="label">Creative Director Pt. 2: Logo + Hero</span>
-            <span class="num">15</span>
-          </a>
-          <a class="tab t16" href="promptbuilder_tool.html">
-            <div class="panel"></div>
-            <span class="label">Creative Director Pt. 3: Prompt Builder Tool</span>
-            <span class="num">16</span>
-          </a>
-          <a class="tab t17" href="print_ads.html">
-            <div class="panel"></div>
-            <span class="label">Creative Director Pt. 4: Print Ads</span>
-            <span class="num">17</span>
-          </a>
-          <a class="tab t18" href="digital_ads.html">
-            <div class="panel"></div>
-            <span class="label">Creative Director Pt. 5: Digital Ads</span>
-            <span class="num">18</span>
-          </a>
-          <a class="tab t19" href="campaign_launch.html">
-            <div class="panel"></div>
-            <span class="label">Campaign Launch</span>
-            <span class="num">19</span>
-          </a>
-          <a class="tab t20" href="finalproject_process.html">
-            <div class="panel"></div>
-            <span class="label">Experimental Piece Process 1</span>
-            <span class="num">20</span>
-          </a>
-          <a class="tab t21" href="AI_readingresponse.html">
-            <div class="panel"></div>
-            <span class="label">"Oy, A.I." Reading Response</span>
-            <span class="num">21</span>
-          </a>
-          <a class="tab t22" href="finprocess_2">
-            <div class="panel"></div>
-            <span class="label">Experimental Piece Process 2</span>
-            <span class="num">22</span>
-          </a>
-          <a class="tab t23" href="finprocess_3">
-            <div class="panel"></div>
-            <span class="label">Experimental Piece Process 3</span>
-            <span class="num">23</span>
-          </a>
-          <a class="tab t24" href="finproject">
-            <div class="panel"></div>
-            <span class="label">Experimental Piece Final</span>
-            <span class="num">24</span>
-          </a>
-          <a class="tab t25" href="#">
-            <div class="panel"></div>
-            <span class="label">Experimental AI Interface</span>
-            <span class="num">25</span>
-          </a>
-          <a class="tab t26" href="handoff.md">
-            <div class="panel"></div>
-            <span class="label">Open</span>
-            <span class="num">26</span>
-          </a>
-        </div>
+      <div class="cloud-field" id="cloudField">
+        <a class="cloud-item t1" href="#">
+          <span class="cloud-num">01</span>
+          <span class="cloud-label">Custom Instructions</span>
+        </a>
+        <a class="cloud-item t2" href="#">
+          <span class="cloud-num">02</span>
+          <span class="cloud-label">A Style Guide for Your AI</span>
+        </a>
+        <a class="cloud-item t3" href="design-a.html">
+          <span class="cloud-num">03</span>
+          <span class="cloud-label">Design a ___</span>
+        </a>
+        <a class="cloud-item t4" href="chairsequence.html">
+          <span class="cloud-num">04</span>
+          <span class="cloud-label">Chair Sequence</span>
+        </a>
+        <a class="cloud-item t5" href="commute.html">
+          <span class="cloud-num">05</span>
+          <span class="cloud-label">Commute Story</span>
+        </a>
+        <a class="cloud-item t6" href="poster.html">
+          <span class="cloud-num">06</span>
+          <span class="cloud-label">Concert Poster</span>
+        </a>
+        <a class="cloud-item t7" href="postergenerator.html">
+          <span class="cloud-num">07</span>
+          <span class="cloud-label">Poster Generator</span>
+        </a>
+        <a class="cloud-item t8" href="livestream_poster.html">
+          <span class="cloud-num">08</span>
+          <span class="cloud-label">Live Stream Website</span>
+        </a>
+        <a class="cloud-item t9" href="variable_type.html">
+          <span class="cloud-num">09</span>
+          <span class="cloud-label">Variable Type</span>
+        </a>
+        <a class="cloud-item t10" href="missionpatch.html">
+          <span class="cloud-num">10</span>
+          <span class="cloud-label">Mission Patch</span>
+        </a>
+        <a class="cloud-item t11" href="missionpatch_website.html">
+          <span class="cloud-num">11</span>
+          <span class="cloud-label">Mission Patch Website</span>
+        </a>
+        <a class="cloud-item t12" href="missionpatch_v2.html">
+          <span class="cloud-num">12</span>
+          <span class="cloud-label">Mission Patch Ver.2</span>
+        </a>
+        <a class="cloud-item t13" href="missionpatch_final.html">
+          <span class="cloud-num">13</span>
+          <span class="cloud-label">Mission Patch Ver.3</span>
+        </a>
+        <a class="cloud-item t14" href="styleguide.html">
+          <span class="cloud-num">14</span>
+          <span class="cloud-label">Creative Director Pt. 1: Style Guide</span>
+        </a>
+        <a class="cloud-item t15" href="creativedirector_2.html">
+          <span class="cloud-num">15</span>
+          <span class="cloud-label">Creative Director Pt. 2: Logo + Hero</span>
+        </a>
+        <a class="cloud-item t16" href="promptbuilder_tool.html">
+          <span class="cloud-num">16</span>
+          <span class="cloud-label">Creative Director Pt. 3: Prompt Builder Tool</span>
+        </a>
+        <a class="cloud-item t17" href="print_ads.html">
+          <span class="cloud-num">17</span>
+          <span class="cloud-label">Creative Director Pt. 4: Print Ads</span>
+        </a>
+        <a class="cloud-item t18" href="digital_ads.html">
+          <span class="cloud-num">18</span>
+          <span class="cloud-label">Creative Director Pt. 5: Digital Ads</span>
+        </a>
+        <a class="cloud-item t19" href="campaign_launch.html">
+          <span class="cloud-num">19</span>
+          <span class="cloud-label">Campaign Launch</span>
+        </a>
+        <a class="cloud-item t20" href="finalproject_process.html">
+          <span class="cloud-num">20</span>
+          <span class="cloud-label">Experimental Piece Process 1</span>
+        </a>
+        <a class="cloud-item t21" href="AI_readingresponse.html">
+          <span class="cloud-num">21</span>
+          <span class="cloud-label">"Oy, A.I." Reading Response</span>
+        </a>
+        <a class="cloud-item t22" href="finprocess_2">
+          <span class="cloud-num">22</span>
+          <span class="cloud-label">Experimental Piece Process 2</span>
+        </a>
+        <a class="cloud-item t23" href="finprocess_3">
+          <span class="cloud-num">23</span>
+          <span class="cloud-label">Experimental Piece Process 3</span>
+        </a>
+        <a class="cloud-item t24" href="finproject">
+          <span class="cloud-num">24</span>
+          <span class="cloud-label">Experimental Piece Final</span>
+        </a>
+        <a class="cloud-item t25" href="#">
+          <span class="cloud-num">25</span>
+          <span class="cloud-label">Experimental AI Interface</span>
+        </a>
+        <a class="cloud-item t26" href="handoff.md">
+          <span class="cloud-num">26</span>
+          <span class="cloud-label">Open</span>
+        </a>
       </div>
     </div>
   </div>
+
+  <script>
+    (function () {
+      const field = document.getElementById('cloudField');
+      const items = Array.from(field.querySelectorAll('.cloud-item'));
+      const clouds = [];
+
+      function getLayoutMetrics() {
+        const rect = field.getBoundingClientRect();
+        const W = rect.width;
+        const H = rect.height;
+        // Split evenly across 3 vertical columns (9, 9, 8 for 26 items) on desktop, 2 columns on narrow screens
+        const cols = W > 760 ? 3 : 2;
+        const basePerCol = Math.floor(items.length / cols);
+        const extra = items.length % cols;
+        const colCounts = [];
+        for (let c = 0; c < cols; c++) {
+          colCounts.push(basePerCol + (c < extra ? 1 : 0));
+        }
+        const cellW = W / cols;
+        return { W, H, cols, colCounts, cellW };
+      }
+
+      function initClouds() {
+        const { W, H, cols, colCounts, cellW } = getLayoutMetrics();
+
+        // Map each item index vertically down Column 0 (01..09), then Column 1 (10..18), then Column 2 (19..26)
+        let runningIndex = 0;
+        const assignments = [];
+        for (let c = 0; c < cols; c++) {
+          const countInCol = colCounts[c];
+          for (let r = 0; r < countInCol; r++) {
+            assignments[runningIndex] = { col: c, row: r, countInCol };
+            runningIndex++;
+          }
+        }
+
+        items.forEach((el, idx) => {
+          const w = el.offsetWidth;
+          const h = el.offsetHeight;
+          const { col, row, countInCol } = assignments[idx];
+
+          // Even vertical spacing within each column so all 3 columns share the same top-to-bottom span
+          const rowBandH = H / countInCol;
+          const bandCenterY = (row + 0.5) * rowBandH - h * 0.5;
+          const anchorY = Math.min(Math.max(0, bandCenterY), Math.max(0, H - h));
+
+          // Centered within its column with a subtle staggered wave so clouds feel airy
+          const slotMinX = Math.max(0, col * cellW + 4);
+          const slotMaxX = Math.max(slotMinX, Math.min(W - w, (col + 1) * cellW - w - 4));
+          const stagger = ((row % 2 === 0 ? -1 : 1) * 0.16) + 0.5;
+          const anchorX = slotMinX + (slotMaxX - slotMinX) * Math.min(1, Math.max(0, stagger));
+
+          // Gentle local cloud drift around its vertical column slot
+          const driftAmpX = Math.min(26, Math.max(8, (slotMaxX - slotMinX) * 0.38));
+          const driftAmpY = Math.min(9, Math.max(3, rowBandH * 0.14));
+
+          if (clouds[idx]) {
+            clouds[idx].w = w;
+            clouds[idx].h = h;
+            clouds[idx].anchorX = anchorX;
+            clouds[idx].anchorY = anchorY;
+            clouds[idx].driftAmpX = driftAmpX;
+            clouds[idx].driftAmpY = driftAmpY;
+          } else {
+            const state = {
+              el,
+              w,
+              h,
+              anchorX,
+              anchorY,
+              driftAmpX,
+              driftAmpY,
+              freqX: 0.00048 + (idx % 5) * 0.00008,
+              freqY: 0.00078 + (idx % 4) * 0.00011,
+              phaseX: idx * 0.9,
+              phaseY: idx * 1.3,
+              simTime: idx * 650,
+              paused: false
+            };
+
+            el.addEventListener('mouseenter', () => { state.paused = true; });
+            el.addEventListener('mouseleave', () => { state.paused = false; });
+            clouds.push(state);
+          }
+        });
+      }
+
+      let lastTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min(40, now - lastTime);
+        lastTime = now;
+
+        const W = field.clientWidth;
+        const H = field.clientHeight;
+
+        for (let i = 0; i < clouds.length; i++) {
+          const c = clouds[i];
+
+          if (!c.paused) {
+            c.simTime += dt;
+          }
+
+          const offsetX = Math.sin(c.simTime * c.freqX + c.phaseX) * c.driftAmpX;
+          const offsetY = Math.cos(c.simTime * c.freqY + c.phaseY) * c.driftAmpY;
+
+          const maxX = Math.max(0, W - c.w);
+          const maxY = Math.max(0, H - c.h);
+
+          const renderX = Math.min(Math.max(0, c.anchorX + offsetX), maxX);
+          const renderY = Math.min(Math.max(0, c.anchorY + offsetY), maxY);
+
+          c.el.style.transform = `translate3d(${renderX.toFixed(2)}px, ${renderY.toFixed(2)}px, 0)`;
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', initClouds);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          initClouds();
+          requestAnimationFrame(animate);
+        });
+      } else {
+        initClouds();
+        requestAnimationFrame(animate);
+      }
+    })();
+  </script>
 </body>
 </html>
